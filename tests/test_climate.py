@@ -11,9 +11,9 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import area_registry as ar, device_registry as dr
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from .conftest import FIXTURES
 
@@ -50,6 +50,7 @@ async def test_climate_hvac_entity(
         "supported_features": 394,
         "target_temp_high": None,
         "target_temp_low": None,
+        "temperature_unit": "°C",
     }
     attributes = dict(state.attributes)
 
@@ -68,7 +69,11 @@ async def test_climate_hvac_entity(
     device_registry = dr.async_get(hass)
     assert len(device_registry.devices) == 1
     device = next(iter(device_registry.devices))
-    assert device.suggested_area == "Family room"
+    area_registry = ar.async_get(hass)
+    assert device.area_id is not None
+    area = area_registry.async_get_area(device.area_id)
+    assert area is not None
+    assert area.name == "Family room"
     assert device.name == "Family Room"
     assert device.manufacturer == "Nest"
     assert device.sw_version == "1.0.0"
@@ -98,6 +103,7 @@ async def test_heat_pump(
         "max_temp": 35,
         "min_temp": 7,
         "supported_features": 392,
+        "temperature_unit": "°C",
     }
     attributes = dict(state.attributes)
 
