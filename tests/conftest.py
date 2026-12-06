@@ -19,8 +19,8 @@ from custom_components.synthetic_home.const import (
     CONF_FILENAME,
 )
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.typing import ClientSessionGenerator
 
 TEST_FILENAME = "example.yaml"
 FIXTURES = "tests/fixtures"

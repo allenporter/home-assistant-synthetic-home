@@ -96,10 +96,10 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
         super().__init__(entity)
         if supported_features is not None:
             self._attr_supported_features = ClimateEntityFeature(0) | supported_features
-        self._attr_target_temperature = target_temperature
-        self._attr_target_temperature_high = None
-        self._attr_target_temperature_low = None
-        self._attr_current_temperature = current_temperature
+        self._attr_native_target_temperature = target_temperature
+        self._attr_native_target_temperature_high = None
+        self._attr_native_target_temperature_low = None
+        self._attr_native_current_temperature = current_temperature
         self._attr_hvac_action = hvac_action
         self._attr_hvac_mode = state or hvac_mode
         self._attr_preset_mode = preset_mode
@@ -108,20 +108,22 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
             self._attr_hvac_modes = hvac_modes
         else:
             self._attr_hvac_modes = [HVACMode.AUTO, HVACMode.OFF]
-        self._attr_temperature_unit = (
+        self._attr_native_temperature_unit = (
             temperature_unit or unit_of_measurement or DEFAULT_TEMPERATURE_UNIT
         )
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set new target temperatures."""
         if kwargs.get(ATTR_TEMPERATURE) is not None:
-            self._attr_target_temperature = kwargs.get(ATTR_TEMPERATURE)
+            self._attr_native_target_temperature = kwargs.get(ATTR_TEMPERATURE)
         if (
             kwargs.get(ATTR_TARGET_TEMP_HIGH) is not None
             and kwargs.get(ATTR_TARGET_TEMP_LOW) is not None
         ):
-            self._attr_target_temperature_high = kwargs.get(ATTR_TARGET_TEMP_HIGH)
-            self._attr_target_temperature_low = kwargs.get(ATTR_TARGET_TEMP_LOW)
+            self._attr_native_target_temperature_high = kwargs.get(
+                ATTR_TARGET_TEMP_HIGH
+            )
+            self._attr_native_target_temperature_low = kwargs.get(ATTR_TARGET_TEMP_LOW)
         if (hvac_mode := kwargs.get(ATTR_HVAC_MODE)) is not None:
             self._attr_hvac_mode = hvac_mode
         self.async_write_ha_state()
