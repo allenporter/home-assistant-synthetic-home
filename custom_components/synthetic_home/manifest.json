@@ -8,5 +8,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/allenporter/home-assistant-synthetic-home/issues",
   "requirements": ["synthetic-home==5.0.3"],
-  "version": "4.1.1"
+  "version": "4.2.0"
 }
