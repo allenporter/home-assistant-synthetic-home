@@ -9,6 +9,7 @@ from homeassistant.helpers import (
     entity_registry as er,
 )
 from homeassistant.const import Platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 INVENTORY = """
 ---
@@ -60,7 +61,23 @@ async def test_areas(
 async def test_floors(
     hass: HomeAssistant, setup_integration: None, floor_registry: fr.FloorRegistry
 ) -> None:
-    """Test that areas are created as defined in the inventory."""
+    """Test that floors are created as defined in the inventory."""
+
+    floor_entries = floor_registry.async_list_floors()
+    assert {entry.name for entry in floor_entries} == {"Ground", "Upstairs"}
+
+
+@pytest.mark.parametrize(("config_yaml"), [INVENTORY], ids=["yaml"])
+async def test_reload_with_existing_floors(
+    hass: HomeAssistant,
+    setup_integration: None,
+    config_entry: MockConfigEntry,
+    floor_registry: fr.FloorRegistry,
+) -> None:
+    """Test reloading the integration does not fail when floors already exist."""
+
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
 
     floor_entries = floor_registry.async_list_floors()
     assert {entry.name for entry in floor_entries} == {"Ground", "Upstairs"}

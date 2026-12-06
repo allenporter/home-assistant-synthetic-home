@@ -68,9 +68,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     floor_registry = fr.async_get(hass)
     floor_ids = {}
     for floor_name in synthetic_home.floors:
-        floor_entry = floor_registry.async_create(floor_name)
+        if (floor_entry := floor_registry.async_get_floor_by_name(floor_name)) is None:
+            floor_entry = floor_registry.async_create(floor_name)
+            _LOGGER.debug("Created floor %s (id=%s)", floor_name, floor_entry.floor_id)
         floor_ids[floor_name] = floor_entry.floor_id
-        _LOGGER.debug("Created floor %s (id=%s)", floor_name, floor_entry.floor_id)
 
     # Create all areas in the home and assign devices to them
     area_registry = ar.async_get(hass)
