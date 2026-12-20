@@ -36,7 +36,7 @@ _LOGGER = logging.getLogger(__name__)
 async def async_create_home_assistant(
     event_loop: asyncio.AbstractEventLoop,
     storage_dir: pathlib.Path,
-) -> AsyncGenerator[HomeAssistant, None]:
+) -> AsyncGenerator[HomeAssistant]:
     """Return a Home Assistant object pointing at test config dir."""
     hass = HomeAssistant(str(storage_dir))
 
@@ -97,7 +97,7 @@ class Runner:
         self._storage_dir = storage_dir
 
     @contextmanager
-    def _home_assistant(self) -> Generator[HomeAssistant, None, None]:
+    def _home_assistant(self) -> Generator[HomeAssistant]:
         """Return a Home Assistant object pointing at test config directory."""
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
