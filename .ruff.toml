@@ -1,5 +1,5 @@
 # The contents of this file is based on https://github.com/home-assistant/core/blob/dev/pyproject.toml
-target-version = "py310"
+target-version = "py314"
 extend-exclude = ["*.ipynb", "*.md"]
 
 [lint]

@@ -32,7 +32,7 @@ class DifferentDirectoryExtension(AmberSnapshotExtension):
     """Extension to set a different snapshot directory."""
 
     @classmethod
-    def dirname(cls, *, test_location: "PyTestLocation") -> str:
+    def dirname(cls, *, test_location: PyTestLocation) -> str:
         """Override the snapshot directory name."""
         return str(
             pathlib.Path(test_location.filepath).parent.joinpath(DIFFERENT_DIRECTORY)
@@ -48,7 +48,7 @@ def snapshot(snapshot: SnapshotAssertion):
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(
     enable_custom_integrations: None,
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Enable custom integration."""
     _ = enable_custom_integrations  # unused
     yield
@@ -71,7 +71,7 @@ async def mock_setup_integration(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     platforms: list[Platform],
-) -> AsyncGenerator[None, None]:
+) -> AsyncGenerator[None]:
     """Set up the integration."""
     config_entry.add_to_hass(hass)
     with patch("custom_components.synthetic_home.PLATFORMS", platforms):
@@ -97,7 +97,7 @@ def mock_config_yaml(config_yaml_fixture: str | None) -> str:
 
 
 @pytest.fixture(autouse=True)
-def mock_config_content(config_yaml: str) -> Generator[None, None, None]:
+def mock_config_content(config_yaml: str) -> Generator[None]:
     """Mock out the yaml config file contents."""
     with patch(
         "synthetic_home.inventory.read_config_content",
