@@ -1,0 +1,20 @@
+---
+devices:
+  - name: Phone In Zone
+    id: phone_in_zone
+  - name: GPS Phone
+    id: gps_phone
+entities:
+  - name: Phone In Zone
+    id: device_tracker.phone_in_zone
+    device: phone_in_zone
+    attributes:
+      in_zones:
+        - zone.work
+  - name: GPS Phone
+    id: device_tracker.gps_phone
+    device: gps_phone
+    attributes:
+      latitude: 37.7749
+      longitude: -122.4194
+      location_accuracy: 10

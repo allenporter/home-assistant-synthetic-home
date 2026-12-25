@@ -19,9 +19,10 @@ _LOGGER = logging.getLogger(__name__)
 SUPPORTED_ATTRIBUTES = set(
     {
         "location_name",
-        "lattiude",
+        "latitude",
         "longitude",
         "location_accuracy",
+        "in_zones",
     }
 )
 
@@ -55,8 +56,9 @@ class SyntheticHomeTrackerEntity(SyntheticEntity, TrackerEntity):
         latitude: float | None = None,
         longitude: float | None = None,
         location_accuracy: int | None = None,
+        in_zones: list[str] | None = None,
     ) -> None:
-        """Initialize SyntheticHomeBinarySwitch."""
+        """Initialize SyntheticHomeTrackerEntity."""
         super().__init__(entity)
         if state is not None:
             self._attr_location_name = state
@@ -68,3 +70,5 @@ class SyntheticHomeTrackerEntity(SyntheticEntity, TrackerEntity):
             self._attr_longitude = longitude
         if location_accuracy is not None:
             self._attr_location_accuracy = location_accuracy
+        if in_zones is not None:
+            self._attr_in_zones = in_zones
