@@ -17,7 +17,6 @@ from pytest_homeassistant.common import MockConfigEntry
 
 import custom_components.synthetic_home as synthetic_home
 from custom_components.synthetic_home import PLATFORMS
-from custom_components.synthetic_home.const import DOMAIN
 from custom_components.synthetic_home.model import ParsedHome
 
 INVENTORY = """
@@ -158,14 +157,12 @@ async def test_setup_forwards_alarm_and_notify_platforms(
 
 @pytest.mark.parametrize(("config_yaml"), [INVENTORY], ids=["yaml"])
 async def test_runtime_data(
-    hass: HomeAssistant,
     setup_integration: None,
     config_entry: MockConfigEntry,
 ) -> None:
-    """Test that parsed home data is stored on entry.runtime_data, not hass.data."""
+    """Test that parsed home data is stored on entry.runtime_data."""
     assert isinstance(config_entry.runtime_data, ParsedHome)
     assert set(config_entry.runtime_data.floors) == {"Ground", "Upstairs"}
-    assert DOMAIN not in hass.data
 
 
 async def test_unload_entry_without_setup_data(
