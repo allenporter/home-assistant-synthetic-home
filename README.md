@@ -360,4 +360,4 @@ And it will create all the synthetic devices for you:
 ## Testing
 
 See `tests/` for examples of how to create a synthetic devices in your tests
-using `pytest-homeassistant-custom-component`.
+using `pytest-homeassistant`.
