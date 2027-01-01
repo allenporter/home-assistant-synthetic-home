@@ -46,6 +46,7 @@ PLATFORMS: list[Platform] = [
     Platform.SIREN,
     Platform.SWITCH,
     Platform.TEXT,
+    Platform.TIMER_LIST,
     Platform.TODO,
     Platform.UPDATE,
     Platform.VACUUM,
