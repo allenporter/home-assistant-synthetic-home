@@ -11,6 +11,8 @@ entities:
       supported_features:
         - todo.TodoListEntityFeature.CREATE_TODO_ITEM
         - todo.TodoListEntityFeature.DELETE_TODO_ITEM
+        - todo.TodoListEntityFeature.UPDATE_TODO_ITEM
+        - todo.TodoListEntityFeature.MOVE_TODO_ITEM
       todo_items:
         - summary: Repair the garage door
           status: needs_action
