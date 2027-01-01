@@ -32,6 +32,7 @@ _LOGGER: logging.Logger = logging.getLogger(__package__)
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.CALENDAR,
+    Platform.CAMERA,
     Platform.CLIMATE,
     Platform.COVER,
     Platform.DEVICE_TRACKER,
