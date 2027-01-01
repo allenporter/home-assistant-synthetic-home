@@ -4,22 +4,22 @@ import logging
 from typing import Any
 
 from homeassistant.components.scene import DOMAIN as SCENE_DOMAIN, Scene
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
-from .model import ParsedHome
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_devices: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: SyntheticHomeConfigEntry,
+    async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up scene platform."""
-    synthetic_home: ParsedHome = hass.data[DOMAIN][entry.entry_id]
+    synthetic_home = entry.runtime_data
 
     async_add_devices(
         SyntheticHomeScene(entity)

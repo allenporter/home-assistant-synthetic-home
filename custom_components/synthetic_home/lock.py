@@ -2,7 +2,6 @@
 
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.const import ATTR_CODE
 from homeassistant.exceptions import HomeAssistantError
@@ -13,7 +12,7 @@ from homeassistant.components.lock import (
 )
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
 from .model import ParsedEntity, filter_attributes
 
@@ -32,10 +31,12 @@ SUPPORTED_ATTRIBUTES = set(
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_devices: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: SyntheticHomeConfigEntry,
+    async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up lock platform."""
-    synthetic_home = hass.data[DOMAIN][entry.entry_id]
+    synthetic_home = entry.runtime_data
 
     async_add_devices(
         SyntheticHomeLock(

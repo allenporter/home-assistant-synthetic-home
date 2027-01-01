@@ -1,6 +1,7 @@
 """Test Synthetic Home initialization."""
 
 import pathlib
+from unittest.mock import patch
 
 import pytest
 
@@ -148,6 +149,23 @@ async def test_setup_forwards_alarm_and_notify_platforms(
     notify_state = hass.states.get("notify.phone")
     assert notify_state is not None
     assert notify_state.state == "unknown"
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_unload_entry_without_setup_data(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Test unloading succeeds when async_setup_entry was mocked and set no data."""
+    config_entry.add_to_hass(hass)
+    with patch(
+        "custom_components.synthetic_home.async_setup_entry",
+        return_value=True,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()

@@ -18,9 +18,11 @@ from homeassistant.helpers import (
 )
 
 from .const import DOMAIN, CONF_FILENAME
-from .model import parse_home_config
+from .model import ParsedHome, parse_home_config
 
 from synthetic_home.exceptions import SyntheticHomeError
+
+type SyntheticHomeConfigEntry = ConfigEntry[ParsedHome]
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
@@ -64,10 +66,10 @@ PLATFORMS: list[Platform] = [
 
 
 # https://developers.home-assistant.io/docs/config_entries_index/#setting-up-an-entry
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(
+    hass: HomeAssistant, entry: SyntheticHomeConfigEntry
+) -> bool:
     """Set up this integration using UI."""
-    hass.data.setdefault(DOMAIN, {})
-
     filename = entry.data[CONF_FILENAME]
     if filename.startswith("/"):
         config_file = pathlib.Path(filename)
@@ -80,7 +82,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except SyntheticHomeError as err:
         raise ConfigEntryError from err
 
-    hass.data[DOMAIN][entry.entry_id] = synthetic_home
+    entry.runtime_data = synthetic_home
 
     # Create all floors
     floor_registry = fr.async_get(hass)
@@ -123,13 +125,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(
+    hass: HomeAssistant, entry: SyntheticHomeConfigEntry
+) -> bool:
     """Handle removal of an entry."""
-    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        hass.data[DOMAIN].pop(entry.entry_id)
-    return unloaded
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def async_reload_entry(
+    hass: HomeAssistant, entry: SyntheticHomeConfigEntry
+) -> None:
     """Reload config entry."""
     await hass.config_entries.async_reload(entry.entry_id)
