@@ -29,15 +29,15 @@ class ParsedDevice:
 def parse_device_info(
     inv_device: inventory.Device, area: inventory.Area | None
 ) -> DeviceInfo:
-    """Convert inventory device into into a home assistant device info."""
-    device_info: DeviceInfo = DeviceInfo(
+    """Convert inventory device into a home assistant device info."""
+    extra_info: dict[str, Any] = asdict(inv_device.info) if inv_device.info else {}
+    if area:
+        extra_info["suggested_area"] = area.name
+    return DeviceInfo(
         name=inv_device.name,
         identifiers={(DOMAIN, inv_device.id)},
-        **(asdict(inv_device.info) if inv_device.info else {}),
+        **extra_info,
     )
-    if area:
-        device_info["suggested_area"] = area.name
-    return device_info
 
 
 @dataclass
