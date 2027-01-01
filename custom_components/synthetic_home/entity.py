@@ -4,7 +4,7 @@ import logging
 
 from homeassistant.helpers import entity_registry as er, area_registry as ar
 from homeassistant.helpers.entity import Entity
-from homeassistant.components.conversation import DOMAIN as CONVERATION_DOMAIN
+from homeassistant.components.conversation import DOMAIN as CONVERSATION_DOMAIN
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 
 from .model import ParsedEntity
@@ -31,7 +31,7 @@ class SyntheticEntity(Entity):
         """When entity is added to Home Assistant."""
         await super().async_added_to_hass()
         # Expose all synthetic home entities by default
-        async_expose_entity(self.hass, CONVERATION_DOMAIN, self.entity_id, True)
+        async_expose_entity(self.hass, CONVERSATION_DOMAIN, self.entity_id, True)
         # Add areas for entities that specify an area without a device
         if self._attr_device_info is None and self._entity.area_name:
             area_registry = ar.async_get(self.hass)

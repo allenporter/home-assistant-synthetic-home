@@ -5,9 +5,7 @@ https://github.com/allenporter/synthetic-home
 """
 
 import logging
-from datetime import timedelta
 import pathlib
-
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -23,8 +21,6 @@ from .const import DOMAIN, CONF_FILENAME
 from .model import parse_home_config
 
 from synthetic_home.exceptions import SyntheticHomeError
-
-SCAN_INTERVAL = timedelta(seconds=30)
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
