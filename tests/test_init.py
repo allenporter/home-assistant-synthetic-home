@@ -1,5 +1,7 @@
 """Test Synthetic Home initialization."""
 
+import pathlib
+
 import pytest
 
 from homeassistant.core import HomeAssistant
@@ -9,7 +11,11 @@ from homeassistant.helpers import (
     entity_registry as er,
 )
 from homeassistant.const import Platform
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
+
+import custom_components.synthetic_home as synthetic_home
+from custom_components.synthetic_home import PLATFORMS
 
 INVENTORY = """
 ---
@@ -96,3 +102,52 @@ async def test_entities(
     area_entry = area_registry.async_get_or_create("Garage")
     entity_entries = er.async_entries_for_area(entity_registry, area_entry.id)
     assert {entry.entity_id for entry in entity_entries} == {"light.garage_door"}
+
+
+def test_all_platforms_registered() -> None:
+    """Test that all platform modules in synthetic_home are registered in PLATFORMS."""
+    package_dir = pathlib.Path(synthetic_home.__file__).parent
+    known_platforms = {platform.value for platform in Platform}
+    platform_modules = {
+        Platform(path.stem)
+        for path in package_dir.glob("*.py")
+        if path.stem in known_platforms
+    }
+    assert set(PLATFORMS) == platform_modules
+
+
+@pytest.mark.parametrize(
+    "config_yaml",
+    [
+        """
+---
+entities:
+  - name: Alarm
+    id: alarm_control_panel.alarm
+    state: disarmed
+  - name: Phone
+    id: notify.phone
+"""
+    ],
+    ids=["yaml"],
+)
+async def test_setup_forwards_alarm_and_notify_platforms(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Test that setup forwards alarm_control_panel and notify using real PLATFORMS."""
+    config_entry.add_to_hass(hass)
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    alarm_state = hass.states.get("alarm_control_panel.alarm")
+    assert alarm_state is not None
+    assert alarm_state.state == "disarmed"
+
+    notify_state = hass.states.get("notify.phone")
+    assert notify_state is not None
+    assert notify_state.state == "unknown"
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
