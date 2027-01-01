@@ -22,7 +22,6 @@ _LOGGER = logging.getLogger(__name__)
 SUPPORTED_ATTRIBUTES = set(
     {
         "supported_features",
-        "device_class",
         "is_on",
         "oscillating",
         "current_direction",
@@ -53,8 +52,6 @@ async def async_setup_entry(
 
 class SyntheticFan(SyntheticEntity, FanEntity):
     """synthetic_home fan class."""
-
-    _attr_reports_position = False
 
     def __init__(
         self,
@@ -90,7 +87,7 @@ class SyntheticFan(SyntheticEntity, FanEntity):
         if preset_mode is not None:
             self._attr_preset_mode = preset_mode
         if preset_modes is not None:
-            self._preset_modes = preset_modes
+            self._attr_preset_modes = preset_modes
         if speed_count is not None:
             self._attr_speed_count = speed_count
         _LOGGER.debug("self._attr_percentage=%s", self._attr_percentage)
@@ -117,12 +114,19 @@ class SyntheticFan(SyntheticEntity, FanEntity):
         **kwargs: Any,
     ) -> None:
         """Turn on the fan."""
-        self._attr_percentage = 100
+        if percentage is not None:
+            self._attr_percentage = percentage
+        if preset_mode is not None:
+            self._attr_preset_mode = preset_mode
+        if percentage is None and preset_mode is None:
+            self._attr_percentage = 100
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the fan off."""
         self._attr_percentage = 0
+        # FanEntity.is_on stays True while preset_mode is non-None.
+        self._attr_preset_mode = None
         self.async_write_ha_state()
 
     async def async_oscillate(self, oscillating: bool) -> None:
