@@ -5,7 +5,7 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/allenporter/home-assistant-synthetic-home",
-  "iot_class": "cloud_polling",
+  "iot_class": "calculated",
   "issue_tracker": "https://github.com/allenporter/home-assistant-synthetic-home/issues",
   "requirements": ["synthetic-home==5.0.3"],
   "version": "4.2.0"
