@@ -132,12 +132,14 @@ class SyntheticCover(SyntheticEntity, CoverEntity):
 
     async def async_stop_cover(self, **kwargs: Any) -> None:
         """Stop the cover."""
-        self._is_closing = False
-        self._is_opening = False
+        self._attr_is_closing = False
+        self._attr_is_opening = False
+        self._attr_is_closed = self._attr_current_cover_position == 0
+        self._target_cover_position = None
         if self._timer_unsub is not None:
             self._timer_unsub()
             self._timer_unsub = None
-            self._target_cover_position = None
+        self.async_write_ha_state()
 
     async def _start_moving(self) -> None:
         """Start moving the cover."""
@@ -178,8 +180,7 @@ class SyntheticCover(SyntheticEntity, CoverEntity):
         else:
             # Reached target
             _LOGGER.debug("Cover reached target")
-            self._attr_is_closing = False
-            self._attr_is_opening = False
-            self._attr_is_closed = self._attr_current_cover_position == 0
             await self.async_stop_cover()
+            return
+        self._attr_is_closed = self._attr_current_cover_position == 0
         self.async_write_ha_state()

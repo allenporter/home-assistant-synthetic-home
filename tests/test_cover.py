@@ -11,6 +11,7 @@ from homeassistant.components.cover import (
     SERVICE_OPEN_COVER,
     SERVICE_CLOSE_COVER,
     SERVICE_SET_COVER_POSITION,
+    SERVICE_STOP_COVER,
     ATTR_POSITION,
 )
 from homeassistant.const import ATTR_ENTITY_ID
@@ -216,3 +217,103 @@ async def test_smart_blinds_states(
     state = hass.states.get("cover.left_shade")
     assert state
     assert (state.state, state.attributes) == snapshot
+
+
+STOPPABLE_COVER_YAML = """
+---
+entities:
+  - name: Left Shade
+    id: cover.left_shade
+    state: closed
+    attributes:
+      device_class: cover.CoverDeviceClass.BLIND
+      supported_features:
+        - cover.CoverEntityFeature.OPEN
+        - cover.CoverEntityFeature.CLOSE
+        - cover.CoverEntityFeature.STOP
+        - cover.CoverEntityFeature.SET_POSITION
+"""
+
+
+@pytest.mark.parametrize(("config_yaml"), [STOPPABLE_COVER_YAML])
+async def test_stop_cover_while_opening_and_closing(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test stopping a cover mid-movement clears opening/closing state."""
+    entity_id = "cover.left_shade"
+    target = {ATTR_ENTITY_ID: entity_id}
+
+    # Start opening and advance two steps (position 20)
+    await hass.services.async_call(
+        COVER_DOMAIN, SERVICE_OPEN_COVER, target, blocking=True
+    )
+    for _ in range(2):
+        async_fire_time_changed(hass, dt_util.utcnow() + dt.timedelta(seconds=1))
+        await hass.async_block_till_done()
+
+    state = hass.states.get(entity_id)
+    assert state and state.state == "opening"
+    assert state.attributes["current_position"] == 20
+
+    # Stop mid-opening; state immediately settles to open at position 20
+    await hass.services.async_call(
+        COVER_DOMAIN, SERVICE_STOP_COVER, target, blocking=True
+    )
+    state = hass.states.get(entity_id)
+    assert state and state.state == "open"
+    assert state.attributes["is_closed"] is False
+    assert state.attributes["current_position"] == 20
+
+    async_fire_time_changed(hass, dt_util.utcnow() + dt.timedelta(seconds=1))
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id)
+    assert state and state.state == "open"
+    assert state.attributes["current_position"] == 20
+
+    # Start closing, advance one step (position 10), then stop
+    await hass.services.async_call(
+        COVER_DOMAIN, SERVICE_CLOSE_COVER, target, blocking=True
+    )
+    async_fire_time_changed(hass, dt_util.utcnow() + dt.timedelta(seconds=1))
+    await hass.async_block_till_done()
+
+    state = hass.states.get(entity_id)
+    assert state and state.state == "closing"
+    assert state.attributes["current_position"] == 10
+
+    await hass.services.async_call(
+        COVER_DOMAIN, SERVICE_STOP_COVER, target, blocking=True
+    )
+    state = hass.states.get(entity_id)
+    assert state and state.state == "open"
+    assert state.attributes["is_closed"] is False
+    assert state.attributes["current_position"] == 10
+
+    async_fire_time_changed(hass, dt_util.utcnow() + dt.timedelta(seconds=1))
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id)
+    assert state and state.state == "open"
+    assert state.attributes["current_position"] == 10
+
+
+@pytest.mark.parametrize(("config_yaml"), [STOPPABLE_COVER_YAML])
+async def test_stop_cover_at_closed_position(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test stopping a cover while still at position 0 returns to closed."""
+    entity_id = "cover.left_shade"
+    target = {ATTR_ENTITY_ID: entity_id}
+
+    await hass.services.async_call(
+        COVER_DOMAIN, SERVICE_OPEN_COVER, target, blocking=True
+    )
+    state = hass.states.get(entity_id)
+    assert state and state.state == "opening"
+
+    await hass.services.async_call(
+        COVER_DOMAIN, SERVICE_STOP_COVER, target, blocking=True
+    )
+    state = hass.states.get(entity_id)
+    assert state and state.state == "closed"
+    assert state.attributes["is_closed"] is True
+    assert state.attributes["current_position"] == 0
