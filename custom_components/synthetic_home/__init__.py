@@ -119,7 +119,12 @@ async def async_setup_entry(
             area_id = area_ids[device.area_name]
             device_registry.async_update_device(device_entry.id, area_id=area_id)
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entity_platforms = {entity.platform for entity in synthetic_home.entities}
+    platforms = [platform for platform in PLATFORMS if platform in entity_platforms]
+    synthetic_home.loaded_platforms = platforms
+    _LOGGER.debug("Loading platforms: %s", platforms)
+    if platforms:
+        await hass.config_entries.async_forward_entry_setups(entry, platforms)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
 
@@ -127,7 +132,10 @@ async def async_unload_entry(
     hass: HomeAssistant, entry: SyntheticHomeConfigEntry
 ) -> None:
     """Handle removal of an entry."""
-    await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
+    platforms = (
+        entry.runtime_data.loaded_platforms if hasattr(entry, "runtime_data") else []
+    )
+    await hass.config_entries.async_unload_platforms_or_raise(entry, platforms)
 
 
 async def async_reload_entry(

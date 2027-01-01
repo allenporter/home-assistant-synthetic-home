@@ -1,7 +1,7 @@
 """Test Synthetic Home initialization."""
 
 import pathlib
-from unittest.mock import patch
+from unittest.mock import mock_open, patch
 
 import pytest
 
@@ -186,3 +186,100 @@ async def test_unload_entry_fails_when_platform_unload_fails(
         pytest.raises(ConfigEntryError),
     ):
         await synthetic_home.async_unload_entry(hass, config_entry)
+
+
+INVENTORY_LIGHT_AND_UNSUPPORTED = """
+---
+areas:
+- name: Garage
+  id: garage
+entities:
+- name: Garage Light
+  id: light.garage_light
+  area: garage
+  state: "off"
+  attributes:
+    supported_color_modes:
+    - onoff
+    color_mode: onoff
+- name: Ignored Entity
+  id: person.alice
+  area: garage
+"""
+
+INVENTORY_SWITCH = """
+---
+areas:
+- name: Garage
+  id: garage
+entities:
+- name: Garage Switch
+  id: switch.garage_switch
+  area: garage
+  state: "off"
+"""
+
+INVENTORY_NO_ENTITIES = """
+---
+areas:
+- name: Garage
+  id: garage
+  floor: Ground
+"""
+
+
+@pytest.mark.parametrize(
+    ("config_yaml", "expected_platforms", "expected_entity"),
+    [
+        (INVENTORY_LIGHT_AND_UNSUPPORTED, {Platform.LIGHT}, "light.garage_light"),
+        (INVENTORY_NO_ENTITIES, set(), None),
+    ],
+    ids=["light_and_unsupported", "no_entities"],
+)
+async def test_only_loads_platforms_in_yaml(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    expected_platforms: set[Platform],
+    expected_entity: str | None,
+) -> None:
+    """Test that only supported platforms present in the YAML are loaded."""
+    config_entry.add_to_hass(hass)
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert set(PLATFORMS) & hass.config.components == expected_platforms
+    if expected_entity is not None:
+        assert hass.states.get(expected_entity) is not None
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize(
+    ("config_yaml"), [INVENTORY_LIGHT_AND_UNSUPPORTED], ids=["yaml"]
+)
+async def test_reload_updates_loaded_platforms(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Test reloading after YAML changes unloads old platforms and loads new ones."""
+    config_entry.add_to_hass(hass)
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert set(PLATFORMS) & hass.config.components == {Platform.LIGHT}
+    assert hass.states.get("light.garage_light") is not None
+
+    with patch(
+        "synthetic_home.inventory.read_config_content",
+        mock_open(read_data=INVENTORY_SWITCH),
+    ):
+        assert await hass.config_entries.async_reload(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert hass.states.get("switch.garage_switch") is not None
+    light_state = hass.states.get("light.garage_light")
+    assert light_state is not None
+    assert light_state.state == "unavailable"
