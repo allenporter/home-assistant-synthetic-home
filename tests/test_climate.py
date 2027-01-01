@@ -3,13 +3,22 @@
 import pytest
 from syrupy import SnapshotAssertion
 
-from homeassistant.const import Platform
+from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.components.climate import (
-    SERVICE_SET_HVAC_MODE,
-    DOMAIN as CLIMATE_DOMAIN,
+    ATTR_FAN_MODE,
+    ATTR_HUMIDITY,
     ATTR_HVAC_MODE,
+    ATTR_PRESET_MODE,
+    ATTR_SWING_HORIZONTAL_MODE,
+    ATTR_SWING_MODE,
+    DOMAIN as CLIMATE_DOMAIN,
+    SERVICE_SET_FAN_MODE,
+    SERVICE_SET_HUMIDITY,
+    SERVICE_SET_HVAC_MODE,
+    SERVICE_SET_PRESET_MODE,
+    SERVICE_SET_SWING_HORIZONTAL_MODE,
+    SERVICE_SET_SWING_MODE,
 )
-from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr
 
@@ -138,3 +147,130 @@ async def test_hvac_device_state(
     state = hass.states.get(TEST_ENTITY)
     assert state
     assert (state.state, state.attributes) == snapshot
+
+
+@pytest.mark.parametrize(
+    ("config_yaml_fixture"),
+    [f"{FIXTURES}/hvac-example.yaml"],
+)
+async def test_climate_set_fan_mode(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test setting the fan mode updates the fan_mode state attribute."""
+    state = hass.states.get(TEST_ENTITY)
+    assert state
+    assert state.attributes["fan_mode"] is None
+
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_FAN_MODE,
+        {ATTR_ENTITY_ID: TEST_ENTITY, ATTR_FAN_MODE: "high"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+
+    state = hass.states.get(TEST_ENTITY)
+    assert state
+    assert state.attributes["fan_mode"] == "high"
+
+
+@pytest.mark.parametrize(
+    "config_yaml",
+    [
+        """---
+entities:
+  - name: Smart Thermostat
+    id: climate.smart_thermostat
+    state: auto
+    attributes:
+      supported_features:
+        - climate.ClimateEntityFeature.TARGET_TEMPERATURE_RANGE
+        - climate.ClimateEntityFeature.TARGET_HUMIDITY
+        - climate.ClimateEntityFeature.PRESET_MODE
+        - climate.ClimateEntityFeature.SWING_MODE
+        - climate.ClimateEntityFeature.SWING_HORIZONTAL_MODE
+      hvac_modes:
+        - "off"
+        - auto
+        - heat
+        - cool
+      target_temperature_high: 76
+      target_temperature_low: 68
+      current_humidity: 45
+      target_humidity: 50
+      preset_modes:
+        - eco
+        - away
+        - comfort
+      preset_mode: eco
+      swing_modes:
+        - "off"
+        - vertical
+      swing_mode: "off"
+      swing_horizontal_modes:
+        - "off"
+        - auto
+      swing_horizontal_mode: "off"
+  - name: Exported Thermostat
+    id: climate.exported_thermostat
+    state: auto
+    attributes:
+      supported_features:
+        - climate.ClimateEntityFeature.TARGET_TEMPERATURE_RANGE
+        - climate.ClimateEntityFeature.TARGET_HUMIDITY
+      hvac_modes:
+        - "off"
+        - auto
+      temperature_unit: "°C"
+      target_temp_high: 25
+      target_temp_low: 20
+      humidity: 48
+"""
+    ],
+)
+async def test_climate_modern_attributes_and_services(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test preset, swing, humidity, temperature range, and exported alias attributes."""
+    entity_id = "climate.smart_thermostat"
+    state = hass.states.get(entity_id)
+    assert state
+    assert state.state == "auto"
+    assert state.attributes["preset_modes"] == ["eco", "away", "comfort"]
+    assert state.attributes["preset_mode"] == "eco"
+    assert state.attributes["swing_modes"] == ["off", "vertical"]
+    assert state.attributes["swing_mode"] == "off"
+    assert state.attributes["swing_horizontal_modes"] == ["off", "auto"]
+    assert state.attributes["swing_horizontal_mode"] == "off"
+    assert state.attributes["current_humidity"] == 45
+    assert state.attributes["humidity"] == 50
+    # Default native unit is Fahrenheit (68/76 °F -> 20.0/24.4 °C in HA default metric config).
+    assert state.attributes["target_temp_low"] == 20.0
+    assert state.attributes["target_temp_high"] == 24.4
+
+    exported_state = hass.states.get("climate.exported_thermostat")
+    assert exported_state
+    assert exported_state.attributes["target_temp_high"] == 25
+    assert exported_state.attributes["target_temp_low"] == 20
+    assert exported_state.attributes["humidity"] == 48
+
+    for service, attr, value in (
+        (SERVICE_SET_PRESET_MODE, ATTR_PRESET_MODE, "away"),
+        (SERVICE_SET_SWING_MODE, ATTR_SWING_MODE, "vertical"),
+        (SERVICE_SET_SWING_HORIZONTAL_MODE, ATTR_SWING_HORIZONTAL_MODE, "auto"),
+        (SERVICE_SET_HUMIDITY, ATTR_HUMIDITY, 55),
+    ):
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            service,
+            {ATTR_ENTITY_ID: entity_id, attr: value},
+            blocking=True,
+        )
+    await hass.async_block_till_done()
+
+    state = hass.states.get(entity_id)
+    assert state
+    assert state.attributes["preset_mode"] == "away"
+    assert state.attributes["swing_mode"] == "vertical"
+    assert state.attributes["swing_horizontal_mode"] == "auto"
+    assert state.attributes["humidity"] == 55
