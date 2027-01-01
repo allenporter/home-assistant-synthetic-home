@@ -81,6 +81,8 @@ class SyntheticValve(SyntheticEntity, ValveEntity):
             self._attr_is_closed = is_closed
         if is_closing is not None:
             self._attr_is_closing = is_closing
+        if is_opening is not None:
+            self._attr_is_opening = is_opening
         if reports_position is not None:
             self._attr_reports_position = reports_position
 
