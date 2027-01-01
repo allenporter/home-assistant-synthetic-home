@@ -10,6 +10,7 @@ from functools import cache
 from synthetic_home import inventory
 from synthetic_home.common import StateValue, NamedAttributes
 
+from homeassistant.const import Platform
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import DOMAIN
@@ -92,6 +93,7 @@ class ParsedHome:
     devices: list[ParsedDevice] = field(default_factory=list)
     parsed_inventory: inventory.Inventory | None = None
     entities: list[ParsedEntity] = field(default_factory=list)
+    loaded_platforms: list[Platform] = field(default_factory=list)
 
 
 @cache
