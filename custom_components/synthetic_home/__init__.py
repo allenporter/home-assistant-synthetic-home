@@ -53,6 +53,7 @@ PLATFORMS: list[Platform] = [
     Platform.UPDATE,
     Platform.VACUUM,
     Platform.VALVE,
+    Platform.WATER_HEATER,
     Platform.WEATHER,
 ]
 
