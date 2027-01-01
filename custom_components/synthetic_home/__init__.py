@@ -36,6 +36,7 @@ PLATFORMS: list[Platform] = [
     Platform.LOCK,
     Platform.MEDIA_PLAYER,
     Platform.SENSOR,
+    Platform.SIREN,
     Platform.SWITCH,
     Platform.TODO,
     Platform.VACUUM,
