@@ -25,12 +25,13 @@ This skill teaches you how to interact with the codebase using standardized scri
 1. **Initialize**: `./script/bootstrap`
 2. **Pre-requistes**: `./script/setup` to start development
 3. **Implement**: Make your changes to the code.
-4. **Lint**: `./script/lint` to check for style issues.
-5. **Test**: `./script/test` to run the test suite.
+4. **Format & Fast Inner Loop**: Run `uv run --no-project ruff format <files>` and `uv run --no-project ruff check <files>` (plus `./script/test -q <touched_test_file>`) while iterating.
+5. **Full Lint & Test**: Run `./script/lint && ./script/test -q` once before committing (formatting first avoids failing the `ruff-format` pre-commit hook).
 6. **Verify**: `./script/server` to run an ephemeral server for manual checks.
 
 ### Notes
 
 - All scripts are located in the `script/` directory at the project root.
-- Scripts are designed to be run from the project root.
+- Scripts are designed to be run from the project root (or the root of your bootstrapped git worktree).
+- Always use `uv run --no-project <cmd>` or `.venv/bin/<cmd>` (never bare `uv run`, which can rewrite `uv.lock`). When working inside a bootstrapped git worktree, `cd` into that worktree so `.venv/bin/python` and `custom_components/synthetic_home/` resolve against the worktree rather than an unbootstrapped main checkout.
 - The scripts will automatically use `uv` if it is installed, otherwise they will fall back to standard Python tools.
