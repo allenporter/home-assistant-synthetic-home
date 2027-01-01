@@ -12,7 +12,9 @@ from homeassistant.components.media_player import (
     MediaPlayerEnqueue,
     DOMAIN as MEDIA_PLAYER_DOMAIN,
 )
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -59,7 +61,7 @@ class SyntheticMediaPlayer(SyntheticEntity, MediaPlayerEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: MediaPlayerState | None = None,
+        state: StateValue | None = None,
         *,
         device_class: MediaPlayerDeviceClass | None = None,
         supported_features: MediaPlayerEntityFeature | None = None,
@@ -74,8 +76,8 @@ class SyntheticMediaPlayer(SyntheticEntity, MediaPlayerEntity):
                 MediaPlayerEntityFeature(0) | supported_features
             )
         self._track = media_track
-        if state:
-            self._attr_state = state
+        if state is not None and state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+            self._attr_state = MediaPlayerState(state)
             self._update_track()
 
         self._attr_volume_level = volume_level

@@ -225,4 +225,4 @@ def test_select_invalid_types(
         attributes=attributes,
     )
     with pytest.raises(TypeError, match=match):
-        SyntheticHomeSelect(entity, state=entity.state, **entity.attributes)
+        SyntheticHomeSelect(entity, state=state, **attributes)

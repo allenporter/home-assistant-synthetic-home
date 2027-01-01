@@ -31,6 +31,8 @@ def parse_device_info(
     inv_device: inventory.Device, area: inventory.Area | None
 ) -> DeviceInfo:
     """Convert inventory device into a home assistant device info."""
+    if inv_device.id is None:
+        raise ValueError(f"Expected inventory device to have an id: {inv_device}")
     extra_info: dict[str, Any] = asdict(inv_device.info) if inv_device.info else {}
     if area:
         extra_info["suggested_area"] = area.name

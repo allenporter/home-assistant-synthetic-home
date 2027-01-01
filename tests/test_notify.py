@@ -11,6 +11,8 @@ from homeassistant.components.notify import (
 )
 from homeassistant.components.notify.const import DATA_COMPONENT
 
+from custom_components.synthetic_home.notify import SyntheticHomeNotifyEntity
+
 from .conftest import FIXTURES
 
 
@@ -117,7 +119,7 @@ async def test_notify_async_send_message_kwargs(
 ) -> None:
     """Test async_send_message accepts extra keyword arguments."""
     entity = hass.data[DATA_COMPONENT].get_entity("notify.phone")
-    assert entity is not None
+    assert isinstance(entity, SyntheticHomeNotifyEntity)
 
     await entity.async_send_message(
         "Hello",

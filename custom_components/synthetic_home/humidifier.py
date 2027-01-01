@@ -11,6 +11,7 @@ from homeassistant.components.humidifier import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -57,7 +58,7 @@ class SyntheticHomeHumidifier(SyntheticEntity, HumidifierEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | bool | None = None,
+        state: StateValue | None = None,
         *,
         device_class: HumidifierDeviceClass | None = None,
         supported_features: HumidifierEntityFeature | None = None,

@@ -24,6 +24,9 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr
 
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.synthetic_home.climate import SyntheticHomeClimate
+from custom_components.synthetic_home.model import ParsedEntity
+
 from .conftest import FIXTURES
 
 TEST_ENTITY = "climate.family_room"
@@ -274,3 +277,54 @@ async def test_climate_modern_attributes_and_services(
     assert state.attributes["swing_mode"] == "vertical"
     assert state.attributes["swing_horizontal_mode"] == "auto"
     assert state.attributes["humidity"] == 55
+
+
+@pytest.mark.parametrize(
+    ("config_yaml", "expected_state"),
+    [
+        ("entities: [{name: Thermostat, id: climate.test, state: unknown}]", "unknown"),
+        (
+            "entities: [{name: Thermostat, id: climate.test, state: unavailable}]",
+            "unknown",
+        ),
+        (
+            "entities: [{name: Thermostat, id: climate.test, state: unknown,"
+            " attributes: {hvac_mode: heat}}]",
+            "heat",
+        ),
+        (
+            "entities: [{name: Thermostat, id: climate.test, state: unavailable,"
+            " attributes: {hvac_mode: cool}}]",
+            "cool",
+        ),
+    ],
+    ids=[
+        "state_unknown",
+        "state_unavailable",
+        "unknown_falls_back_to_hvac_mode",
+        "unavailable_falls_back_to_hvac_mode",
+    ],
+)
+async def test_climate_initial_unknown_states(
+    hass: HomeAssistant, setup_integration: None, expected_state: str
+) -> None:
+    """Test unknown and unavailable states fall back to hvac_mode or unknown."""
+    state = hass.states.get("climate.test")
+    assert state
+    assert state.state == expected_state
+
+
+@pytest.mark.parametrize("raw_state", ["invalid", ""], ids=["invalid", "empty"])
+def test_climate_invalid_state(raw_state: str) -> None:
+    """Test invalid climate state raises ValueError."""
+    entity = ParsedEntity(
+        platform=CLIMATE_DOMAIN,
+        entity_id="climate.invalid",
+        name="Invalid",
+        device_info=None,
+        area_name=None,
+        state=raw_state,
+        attributes={},
+    )
+    with pytest.raises(ValueError):
+        SyntheticHomeClimate(entity, state=entity.state)

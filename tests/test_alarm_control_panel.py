@@ -12,6 +12,10 @@ from homeassistant.components.alarm_control_panel import (
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 
+from custom_components.synthetic_home.alarm_control_panel import (
+    SyntheticHomeAlarmControlPanel,
+)
+from custom_components.synthetic_home.model import ParsedEntity
 
 from .conftest import FIXTURES
 
@@ -74,3 +78,43 @@ async def test_alarm_control_panel(
     state = hass.states.get(test_entity)
     assert state
     assert state.state == "armed_away"
+
+
+@pytest.mark.parametrize(
+    ("config_yaml", "expected_state"),
+    [
+        ("entities: [{name: Alarm, id: alarm_control_panel.alarm}]", "unknown"),
+        (
+            "entities: [{name: Alarm, id: alarm_control_panel.alarm, state: unknown}]",
+            "unknown",
+        ),
+        (
+            "entities: [{name: Alarm, id: alarm_control_panel.alarm, state: unavailable}]",
+            "unknown",
+        ),
+    ],
+    ids=["omitted", "state_unknown", "state_unavailable"],
+)
+async def test_alarm_control_panel_initial_unknown_states(
+    hass: HomeAssistant, setup_integration: None, expected_state: str
+) -> None:
+    """Test omitted, unknown, and unavailable states leave alarm state unknown."""
+    state = hass.states.get("alarm_control_panel.alarm")
+    assert state
+    assert state.state == expected_state
+
+
+@pytest.mark.parametrize("raw_state", ["invalid", ""], ids=["invalid", "empty"])
+def test_alarm_control_panel_invalid_state(raw_state: str) -> None:
+    """Test invalid alarm state raises ValueError."""
+    entity = ParsedEntity(
+        platform=ALARM_CONTROL_PANEL_DOMAIN,
+        entity_id="alarm_control_panel.invalid",
+        name="Invalid",
+        device_info=None,
+        area_name=None,
+        state=raw_state,
+        attributes={},
+    )
+    with pytest.raises(ValueError):
+        SyntheticHomeAlarmControlPanel(entity, state=entity.state)

@@ -1,6 +1,6 @@
 """Test Synthetic Home todo."""
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -47,7 +47,7 @@ async def _get_items(hass: HomeAssistant, entity_id: str) -> list[dict[str, Any]
         return_response=True,
     )
     assert response is not None
-    return response[entity_id]["items"]
+    return cast(dict[str, Any], response[entity_id])["items"]
 
 
 async def _ws_move(ws_client: Any, entity_id: str, **fields: str) -> dict[str, Any]:

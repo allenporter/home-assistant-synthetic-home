@@ -10,6 +10,7 @@ from homeassistant.components.switch import (
     DOMAIN as SWITCH_DOMAIN,
 )
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -50,7 +51,7 @@ class SyntheticHomeBinarySwitch(SyntheticEntity, SwitchEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | None = None,
+        state: StateValue | None = None,
         *,
         is_on: bool | None = None,
         device_class: SwitchDeviceClass | None = None,

@@ -3,7 +3,7 @@
 import pathlib
 from typing import Any
 
-import voluptuous as vol
+import probatio
 
 from homeassistant import config_entries
 
@@ -12,9 +12,9 @@ from .const import DOMAIN, CONF_FILENAME
 
 GITHUB_URL = "https://github.com/allenporter/home-assistant-synthetic-home"
 
-STEP_USER_DATA_SCHEMA = vol.Schema(
+STEP_USER_DATA_SCHEMA = probatio.Schema(
     {
-        vol.Required(CONF_FILENAME): str,
+        probatio.Required(CONF_FILENAME): str,
     }
 )
 

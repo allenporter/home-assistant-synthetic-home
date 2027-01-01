@@ -1,5 +1,7 @@
 """Test Synthetic Home weather."""
 
+from typing import Any, cast
+
 import pytest
 
 from homeassistant.const import Platform
@@ -40,16 +42,21 @@ async def test_weather_entity(
     assert state.attributes.get("wind_speed") == 8.05
     assert state.attributes.get("wind_speed_unit") == "km/h"
 
+    async def get_forecast(forecast_type: str) -> list[dict[str, Any]]:
+        response = await hass.services.async_call(
+            WEATHER_DOMAIN,
+            "get_forecasts",
+            target={ATTR_ENTITY_ID: test_entity, "type": forecast_type},
+            blocking=True,
+            return_response=True,
+        )
+        await hass.async_block_till_done()
+        assert response is not None
+        entity_response = cast(dict[str, Any], response.get(test_entity, {}))
+        return cast(list[dict[str, Any]], entity_response.get("forecast", []))
+
     # Verify daily forecast
-    response = await hass.services.async_call(
-        WEATHER_DOMAIN,
-        "get_forecasts",
-        target={ATTR_ENTITY_ID: test_entity, "type": "daily"},
-        blocking=True,
-        return_response=True,
-    )
-    await hass.async_block_till_done()
-    forecast = response.get(test_entity, {}).get("forecast", [])
+    forecast = await get_forecast("daily")
     assert [
         (condition.get("condition"), condition.get("temperature"))
         for condition in forecast
@@ -59,15 +66,7 @@ async def test_weather_entity(
     ]
 
     # Verify hourly forecast
-    response = await hass.services.async_call(
-        WEATHER_DOMAIN,
-        "get_forecasts",
-        target={ATTR_ENTITY_ID: test_entity, "type": "hourly"},
-        blocking=True,
-        return_response=True,
-    )
-    await hass.async_block_till_done()
-    forecast = response.get(test_entity, {}).get("forecast", [])
+    forecast = await get_forecast("hourly")
     assert [
         (condition.get("condition"), condition.get("temperature"))
         for condition in forecast
@@ -79,15 +78,7 @@ async def test_weather_entity(
     ]
 
     # Verify twice daily forecast
-    response = await hass.services.async_call(
-        WEATHER_DOMAIN,
-        "get_forecasts",
-        target={ATTR_ENTITY_ID: test_entity, "type": "twice_daily"},
-        blocking=True,
-        return_response=True,
-    )
-    await hass.async_block_till_done()
-    forecast = response.get(test_entity, {}).get("forecast", [])
+    forecast = await get_forecast("twice_daily")
     assert [
         (
             condition.get("condition"),

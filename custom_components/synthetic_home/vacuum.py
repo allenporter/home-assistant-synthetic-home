@@ -11,7 +11,9 @@ from homeassistant.components.vacuum import (
     DOMAIN as VACUUM_DOMAIN,
 )
 
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -50,7 +52,7 @@ class SyntheticVacuum(SyntheticEntity, StateVacuumEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: VacuumActivity | None = None,
+        state: StateValue | None = None,
         *,
         supported_features: VacuumEntityFeature | None = None,
         fan_speed: str | None = None,
@@ -61,8 +63,8 @@ class SyntheticVacuum(SyntheticEntity, StateVacuumEntity):
         super().__init__(entity)
         if supported_features is not None:
             self._attr_supported_features = VacuumEntityFeature(0) | supported_features
-        if state:
-            self._attr_activity = state
+        if state is not None and state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+            self._attr_activity = VacuumActivity(state)
         if fan_speed is not None:
             self._attr_fan_speed = fan_speed
         if fan_speed_list is not None:

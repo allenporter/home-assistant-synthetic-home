@@ -22,6 +22,9 @@ from homeassistant.components.media_player import (
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 
+from custom_components.synthetic_home.media_player import SyntheticMediaPlayer
+from custom_components.synthetic_home.model import ParsedEntity
+
 from .conftest import FIXTURES
 
 
@@ -260,3 +263,38 @@ async def test_pause_media_player(
     state = hass.states.get(test_entity)
     assert state
     assert state.state == "paused"
+
+
+@pytest.mark.parametrize(
+    "config_yaml",
+    [
+        "entities: [{name: Speaker, id: media_player.test}]",
+        "entities: [{name: Speaker, id: media_player.test, state: unknown}]",
+        "entities: [{name: Speaker, id: media_player.test, state: unavailable}]",
+    ],
+    ids=["omitted", "state_unknown", "state_unavailable"],
+)
+async def test_media_player_initial_unknown_states(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test omitted, unknown, and unavailable states stay unknown without media_track."""
+    state = hass.states.get("media_player.test")
+    assert state
+    assert state.state == "unknown"
+    assert "media_track" not in state.attributes
+
+
+@pytest.mark.parametrize("raw_state", ["invalid", ""], ids=["invalid", "empty"])
+def test_media_player_invalid_state(raw_state: str) -> None:
+    """Test invalid media player state raises ValueError."""
+    entity = ParsedEntity(
+        platform=MEDIA_PLAYER_DOMAIN,
+        entity_id="media_player.invalid",
+        name="Invalid",
+        device_info=None,
+        area_name=None,
+        state=raw_state,
+        attributes={},
+    )
+    with pytest.raises(ValueError):
+        SyntheticMediaPlayer(entity, state=entity.state)

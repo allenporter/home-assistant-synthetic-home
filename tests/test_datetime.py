@@ -202,6 +202,7 @@ async def test_datetime_async_set_value_normalizes_to_utc(
     with patch.object(entity, "async_write_ha_state"):
         await entity.async_set_value(value)
     assert entity.native_value == expected
+    assert entity.native_value is not None
     assert entity.native_value.tzinfo == dt.UTC
 
 
