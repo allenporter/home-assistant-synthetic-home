@@ -5,11 +5,21 @@ from syrupy import SnapshotAssertion
 
 from homeassistant.const import Platform
 from homeassistant.components.light import (
+    ATTR_BRIGHTNESS,
+    ATTR_COLOR_TEMP_KELVIN,
+    ATTR_EFFECT,
+    ATTR_FLASH,
+    ATTR_HS_COLOR,
+    ATTR_RGBW_COLOR,
+    ATTR_RGBWW_COLOR,
+    ATTR_TRANSITION,
+    ATTR_XY_COLOR,
+    DEFAULT_MAX_KELVIN,
+    DEFAULT_MIN_KELVIN,
+    DOMAIN as LIGHT_DOMAIN,
+    LightEntityFeature,
     SERVICE_TURN_OFF,
     SERVICE_TURN_ON,
-    DOMAIN as LIGHT_DOMAIN,
-    ATTR_BRIGHTNESS,
-    ATTR_RGBW_COLOR,
 )
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
@@ -258,3 +268,240 @@ async def test_restorable_attributes(
     state = hass.states.get("light.family_room")
     assert state
     assert state.state == expected_state
+
+
+@pytest.mark.parametrize(
+    "config_yaml",
+    [
+        """---
+entities:
+  - name: Tunable HS Light
+    id: light.tunable_hs
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - color_temp
+        - hs
+      color_mode: hs
+      hs_color:
+        - 120
+        - 75
+      min_color_temp_kelvin: 2700
+      max_color_temp_kelvin: 6000
+  - name: Default Kelvin Light
+    id: light.default_kelvin
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - color_temp
+      color_mode: color_temp
+      color_temp_kelvin: 3000
+"""
+    ],
+)
+async def test_color_temp_and_hs_light(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test color_temp_kelvin bounds, defaults, hs_color, and mode switching."""
+    state = hass.states.get("light.tunable_hs")
+    assert state
+    assert state.state == "on"
+    assert state.attributes["supported_color_modes"] == ["color_temp", "hs"]
+    assert state.attributes["color_mode"] == "hs"
+    assert state.attributes["hs_color"] == (120.0, 75.0)
+    assert state.attributes["color_temp_kelvin"] is None
+    assert state.attributes["min_color_temp_kelvin"] == 2700
+    assert state.attributes["max_color_temp_kelvin"] == 6000
+
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: "light.tunable_hs", ATTR_COLOR_TEMP_KELVIN: 4500},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get("light.tunable_hs")
+    assert state
+    assert state.attributes["color_mode"] == "color_temp"
+    assert state.attributes["color_temp_kelvin"] == 4500
+
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: "light.tunable_hs", ATTR_HS_COLOR: (240.0, 50.0)},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get("light.tunable_hs")
+    assert state
+    assert state.attributes["color_mode"] == "hs"
+    assert state.attributes["hs_color"] == (240.0, 50.0)
+    assert state.attributes["color_temp_kelvin"] is None
+
+    default_state = hass.states.get("light.default_kelvin")
+    assert default_state
+    assert default_state.attributes["color_mode"] == "color_temp"
+    assert default_state.attributes["color_temp_kelvin"] == 3000
+    assert default_state.attributes["min_color_temp_kelvin"] == DEFAULT_MIN_KELVIN
+    assert default_state.attributes["max_color_temp_kelvin"] == DEFAULT_MAX_KELVIN
+
+
+@pytest.mark.parametrize(
+    "config_yaml",
+    [
+        """---
+entities:
+  - name: XY Light
+    id: light.xy_lamp
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - xy
+      color_mode: xy
+      xy_color:
+        - 0.3
+        - 0.4
+  - name: RGBWW Light
+    id: light.rgbww_strip
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - rgbww
+      color_mode: rgbww
+      rgbww_color:
+        - 255
+        - 128
+        - 0
+        - 200
+        - 50
+"""
+    ],
+)
+async def test_xy_and_rgbww_light(hass: HomeAssistant, setup_integration: None) -> None:
+    """Test xy and rgbww color mode initialization and turn_on updates."""
+    xy_state = hass.states.get("light.xy_lamp")
+    assert xy_state
+    assert xy_state.attributes["color_mode"] == "xy"
+    assert xy_state.attributes["xy_color"] == (0.3, 0.4)
+
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: "light.xy_lamp", ATTR_XY_COLOR: (0.5, 0.35)},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    xy_state = hass.states.get("light.xy_lamp")
+    assert xy_state
+    assert xy_state.attributes["xy_color"] == (0.5, 0.35)
+
+    rgbww_state = hass.states.get("light.rgbww_strip")
+    assert rgbww_state
+    assert rgbww_state.attributes["color_mode"] == "rgbww"
+    assert rgbww_state.attributes["rgbww_color"] == (255, 128, 0, 200, 50)
+
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: "light.rgbww_strip", ATTR_RGBWW_COLOR: (0, 64, 255, 100, 150)},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    rgbww_state = hass.states.get("light.rgbww_strip")
+    assert rgbww_state
+    assert rgbww_state.attributes["rgbww_color"] == (0, 64, 255, 100, 150)
+
+
+@pytest.mark.parametrize(
+    "config_yaml",
+    [
+        """---
+entities:
+  - name: Effect Light
+    id: light.effect_strip
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - onoff
+      color_mode: onoff
+      supported_features:
+        - light.LightEntityFeature.EFFECT
+        - light.LightEntityFeature.FLASH
+        - light.LightEntityFeature.TRANSITION
+      effect_list:
+        - "off"
+        - rainbow
+        - pulse
+      effect: rainbow
+  - name: HS Effect Light
+    id: light.hs_effect
+    state: "on"
+    attributes:
+      supported_color_modes:
+        - hs
+      color_mode: onoff
+      supported_features:
+        - light.LightEntityFeature.EFFECT
+      effect_list:
+        - "off"
+        - rainbow
+      effect: rainbow
+"""
+    ],
+)
+async def test_light_effects_and_features(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test effect, effect_list, and EFFECT/FLASH/TRANSITION supported_features."""
+    state = hass.states.get("light.effect_strip")
+    assert state
+    assert (
+        state.attributes["supported_features"]
+        == LightEntityFeature.EFFECT
+        | LightEntityFeature.FLASH
+        | LightEntityFeature.TRANSITION
+    )
+    assert state.attributes["effect_list"] == ["off", "rainbow", "pulse"]
+    assert state.attributes["effect"] == "rainbow"
+
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_ON,
+        {
+            ATTR_ENTITY_ID: "light.effect_strip",
+            ATTR_EFFECT: "pulse",
+            ATTR_FLASH: "short",
+            ATTR_TRANSITION: 2.5,
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get("light.effect_strip")
+    assert state
+    assert state.state == "on"
+    assert state.attributes["effect"] == "pulse"
+
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_OFF,
+        {ATTR_ENTITY_ID: "light.effect_strip"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get("light.effect_strip")
+    assert state
+    assert state.state == "off"
+    assert state.attributes["effect"] is None
+
+    # Stopping an effect on a color light that used ONOFF restores a supported mode.
+    await hass.services.async_call(
+        LIGHT_DOMAIN,
+        SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: "light.hs_effect", ATTR_EFFECT: "off"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    hs_effect_state = hass.states.get("light.hs_effect")
+    assert hs_effect_state
+    assert hs_effect_state.attributes["color_mode"] == "hs"
+    assert hs_effect_state.attributes["effect"] == "off"
