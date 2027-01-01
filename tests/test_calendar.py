@@ -9,7 +9,7 @@ from homeassistant.components.calendar import (
     DOMAIN as CALENDAR_DOMAIN,
 )
 from homeassistant.const import ATTR_ENTITY_ID, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceResponse
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.typing import ClientSessionGenerator, WebSocketGenerator
@@ -37,7 +37,7 @@ async def test_calendar(
 ) -> None:
     """Test calendar."""
 
-    async def get_events(**kwargs: Any) -> dict[str, Any]:
+    async def get_events(**kwargs: Any) -> ServiceResponse:
         response = await hass.services.async_call(
             CALENDAR_DOMAIN,
             "get_events",

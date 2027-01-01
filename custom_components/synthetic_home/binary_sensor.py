@@ -10,6 +10,7 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.core import HomeAssistant
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .model import ParsedEntity, filter_attributes
@@ -49,7 +50,7 @@ class SyntheticHomeBinarySensor(SyntheticEntity, BinarySensorEntity):
         entity: ParsedEntity,
         *,
         device_class: BinarySensorDeviceClass | None = None,
-        state: bool | str | None = None,
+        state: StateValue | None = None,
     ) -> None:
         """Initialize SyntheticHomeBinarySensor."""
         super().__init__(entity)
@@ -59,6 +60,6 @@ class SyntheticHomeBinarySensor(SyntheticEntity, BinarySensorEntity):
             if isinstance(state, str):
                 self._attr_is_on = state == "True" or state == "on"
             else:
-                self._attr_is_on = state
+                self._attr_is_on = bool(state)
         else:
             self._attr_is_on = False

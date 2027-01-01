@@ -17,6 +17,7 @@ from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF, STATE_ON, UnitOfTem
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -83,7 +84,7 @@ class SyntheticHomeWaterHeater(SyntheticEntity, WaterHeaterEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | None = None,
+        state: StateValue | None = None,
         *,
         supported_features: WaterHeaterEntityFeature | None = None,
         temperature_unit: str | None = None,
@@ -109,7 +110,9 @@ class SyntheticHomeWaterHeater(SyntheticEntity, WaterHeaterEntity):
         self._attr_native_target_temperature = target_temperature
         self._attr_native_target_temperature_high = target_temperature_high
         self._attr_native_target_temperature_low = target_temperature_low
-        self._attr_current_operation = state if state is not None else current_operation
+        self._attr_current_operation = (
+            str(state) if state is not None else current_operation
+        )
         self._attr_operation_list = operation_list
         self._attr_is_away_mode_on = is_away_mode_on
 

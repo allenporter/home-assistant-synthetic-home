@@ -1,5 +1,7 @@
 """Test Synthetic Home lawn mower platform."""
 
+from typing import Any
+
 import pytest
 
 from homeassistant.components.lawn_mower import (
@@ -211,7 +213,7 @@ async def test_lawn_mower_partial_features_and_unsupported_attrs(
     [({"state": "invalid"}, "invalid"), ({"activity": "invalid"}, "invalid")],
     ids=["invalid_state", "invalid_activity"],
 )
-def test_lawn_mower_invalid_activity(kwargs: dict[str, str], match: str) -> None:
+def test_lawn_mower_invalid_activity(kwargs: dict[str, Any], match: str) -> None:
     """Test invalid activity or state raises ValueError."""
     entity = ParsedEntity(
         platform="lawn_mower",

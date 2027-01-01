@@ -11,6 +11,7 @@ from homeassistant.components.fan import (
 )
 
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -57,7 +58,7 @@ class SyntheticFan(SyntheticEntity, FanEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | None,
+        state: StateValue | None,
         *,
         supported_features: FanEntityFeature | None = None,
         is_on: bool | None = None,

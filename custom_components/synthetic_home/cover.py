@@ -14,6 +14,7 @@ from homeassistant.components.cover import (
 )
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -63,7 +64,7 @@ class SyntheticCover(SyntheticEntity, CoverEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | None = None,
+        state: StateValue | None = None,
         *,
         supported_features: CoverEntityFeature | None = None,
         device_class: CoverDeviceClass | None = None,

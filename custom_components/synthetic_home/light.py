@@ -21,6 +21,7 @@ from homeassistant.components.light import (
     LightEntityFeature,
 )
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -71,7 +72,7 @@ class SyntheticHomeLight(SyntheticEntity, LightEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | None = None,
+        state: StateValue | None = None,
         supported_color_modes: Iterable[ColorMode | str] | None = None,
         color_mode: ColorMode | None = None,
         *,

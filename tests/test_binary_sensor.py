@@ -119,19 +119,13 @@ async def test_camera_device_states(
 ) -> None:
     """Test the loading device states for a specific device."""
 
+    states = {}
     for entity in (
         "binary_sensor.outdoor_camera_motion",
         "binary_sensor.outdoor_camera_person",
         "binary_sensor.outdoor_camera_sound",
     ):
-        assert hass.states.get(entity), f"Entity {entity} not found"
-
-    states = {
-        entity: hass.states.get(entity).state
-        for entity in (
-            "binary_sensor.outdoor_camera_motion",
-            "binary_sensor.outdoor_camera_person",
-            "binary_sensor.outdoor_camera_sound",
-        )
-    }
+        state = hass.states.get(entity)
+        assert state, f"Entity {entity} not found"
+        states[entity] = state.state
     assert states == snapshot

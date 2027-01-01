@@ -10,6 +10,7 @@ from homeassistant.components.valve import (
 )
 
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -57,7 +58,7 @@ class SyntheticValve(SyntheticEntity, ValveEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | None = None,
+        state: StateValue | None = None,
         *,
         supported_features: ValveEntityFeature | None = None,
         current_position: int | None = None,

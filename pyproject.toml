@@ -1,11 +1,9 @@
 [tool.ty.src]
 exclude = [
   "venv/",
-  # TODO: Update typing in tests and scripts
-  "tests/",
-  "script/",
+  # TODO: Fix runtime drift and typing in script/storage/
+  "script/storage/",
 ]
 
 [tool.ty.rules]
 import-not-found = "ignore"
-invalid-argument-type = "ignore"

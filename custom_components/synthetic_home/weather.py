@@ -3,7 +3,7 @@
 import datetime as dt
 from dataclasses import dataclass
 import logging
-from typing import Any
+from typing import Any, cast
 
 from synthetic_home import device_types
 
@@ -107,7 +107,9 @@ def map_attributes(
                     raise TypeError(
                         f"Could not load entity state for '{key}', required dict for entity_state condition"
                     )
-                conditions.append(WeatherCondition(**entity_state))
+                conditions.append(
+                    WeatherCondition(**cast(dict[str, Any], entity_state))
+                )
             result[forecast_key] = conditions
     entity.attributes = result
     return filter_attributes(entity, SUPPORTED_ATTRIBUTES)

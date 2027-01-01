@@ -1,7 +1,7 @@
 """Test Synthetic Home timer_list platform."""
 
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -134,7 +134,7 @@ async def _get_timers(
         return_response=True,
     )
     assert response is not None
-    return response[entity_id]["timers"]
+    return cast(dict[str, Any], response[entity_id])["timers"]
 
 
 @pytest.mark.parametrize("config_yaml", [EMPTY_INVENTORY])
@@ -162,7 +162,7 @@ async def test_timer_list_service_smoke(
         return_response=True,
     )
     assert created is not None
-    pasta_id = created[TEST_ENTITY]["timer_id"]
+    pasta_id = cast(dict[str, Any], created[TEST_ENTITY])["timer_id"]
 
     await hass.services.async_call(
         TIMER_LIST_DOMAIN,
@@ -318,7 +318,7 @@ async def test_timer_list_disallowed_service_rejected(
         return_response=True,
     )
     assert created is not None
-    timer_id = created[TEST_ENTITY]["timer_id"]
+    timer_id = cast(dict[str, Any], created[TEST_ENTITY])["timer_id"]
 
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(

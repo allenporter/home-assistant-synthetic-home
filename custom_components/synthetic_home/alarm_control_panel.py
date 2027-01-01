@@ -10,7 +10,9 @@ from homeassistant.components.alarm_control_panel import (
     AlarmControlPanelState,
     CodeFormat,
 )
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -51,15 +53,15 @@ class SyntheticHomeAlarmControlPanel(SyntheticEntity, AlarmControlPanelEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: AlarmControlPanelState | None = None,
+        state: StateValue | None = None,
         *,
         code_format: CodeFormat | None = None,
         supported_features: AlarmControlPanelEntityFeature | None = None,
     ) -> None:
         """Initialize SyntheticHomeAlarmControlPanel."""
         super().__init__(entity)
-        if state is not None:
-            self._attr_alarm_state = state
+        if state is not None and state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+            self._attr_alarm_state = AlarmControlPanelState(state)
         if code_format is not None:
             self._attr_code_format = code_format
         if supported_features is not None:

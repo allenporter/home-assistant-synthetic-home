@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.typing import WebSocketGenerator
 
+from custom_components.synthetic_home.model import ParsedEntity
 from custom_components.synthetic_home.vacuum import (
     SUPPORTED_ATTRIBUTES,
     SyntheticVacuum,
@@ -213,3 +214,37 @@ async def test_vacuum_clean_area_and_segments(
     state = hass.states.get(entity_id)
     assert state
     assert state.state == "cleaning"
+
+
+@pytest.mark.parametrize(
+    "config_yaml",
+    [
+        "entities: [{name: Vacuum, id: vacuum.test}]",
+        "entities: [{name: Vacuum, id: vacuum.test, state: unknown}]",
+        "entities: [{name: Vacuum, id: vacuum.test, state: unavailable}]",
+    ],
+    ids=["omitted", "state_unknown", "state_unavailable"],
+)
+async def test_vacuum_initial_unknown_states(
+    hass: HomeAssistant, setup_integration: None
+) -> None:
+    """Test omitted, unknown, and unavailable states leave vacuum activity unknown."""
+    state = hass.states.get("vacuum.test")
+    assert state
+    assert state.state == "unknown"
+
+
+@pytest.mark.parametrize("raw_state", ["invalid", ""], ids=["invalid", "empty"])
+def test_vacuum_invalid_state(raw_state: str) -> None:
+    """Test invalid vacuum state raises ValueError."""
+    entity = ParsedEntity(
+        platform=VACUUM_DOMAIN,
+        entity_id="vacuum.invalid",
+        name="Invalid",
+        device_info=None,
+        area_name=None,
+        state=raw_state,
+        attributes={},
+    )
+    with pytest.raises(ValueError):
+        SyntheticVacuum(entity, state=entity.state)

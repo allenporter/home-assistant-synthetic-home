@@ -9,6 +9,7 @@ from homeassistant.components.siren import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -46,7 +47,7 @@ class SyntheticHomeSiren(SyntheticEntity, SirenEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: str | None = None,
+        state: StateValue | None = None,
         *,
         is_on: bool | None = None,
         supported_features: SirenEntityFeature | None = None,

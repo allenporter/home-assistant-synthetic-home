@@ -17,7 +17,13 @@ from homeassistant.components.climate import (
 )
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.core import HomeAssistant
-from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.const import (
+    ATTR_TEMPERATURE,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    UnitOfTemperature,
+)
+from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -93,7 +99,7 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
     def __init__(
         self,
         entity: ParsedEntity,
-        state: HVACMode | None,
+        state: StateValue | None,
         *,
         hvac_modes: list[HVACMode] | None = None,
         supported_features: ClimateEntityFeature | None = None,
@@ -125,7 +131,11 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
         self._attr_current_humidity = current_humidity
         self._attr_target_humidity = target_humidity
         self._attr_hvac_action = hvac_action
-        self._attr_hvac_mode = state or hvac_mode
+        self._attr_hvac_mode = (
+            HVACMode(state)
+            if state is not None and state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)
+            else hvac_mode
+        )
         self._attr_preset_mode = preset_mode
         self._attr_preset_modes = preset_modes
         self._attr_swing_mode = swing_mode

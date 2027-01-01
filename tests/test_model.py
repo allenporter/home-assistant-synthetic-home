@@ -51,3 +51,12 @@ def test_parse_device_info_without_area(caplog: pytest.LogCaptureFixture) -> Non
     assert device_info.identifiers == {(DOMAIN, "light_switch_1")}
     assert device_info.suggested_area is UNDEFINED
     assert "DeviceInfo" not in caplog.text
+
+
+def test_parse_device_info_missing_id() -> None:
+    """Test parse_device_info rejects devices without an id."""
+    inv_device = inventory.Device(name="Light Switch", id="light_switch_1")
+    inv_device.id = None
+
+    with pytest.raises(ValueError, match="Expected inventory device to have an id"):
+        parse_device_info(inv_device, None)
