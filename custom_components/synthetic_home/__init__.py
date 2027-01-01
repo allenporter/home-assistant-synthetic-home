@@ -40,6 +40,7 @@ PLATFORMS: list[Platform] = [
     Platform.NOTIFY,
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.TEXT,
     Platform.TODO,
     Platform.VACUUM,
     Platform.VALVE,
