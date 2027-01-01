@@ -28,6 +28,7 @@ _LOGGER: logging.Logger = logging.getLogger(__package__)
 PLATFORMS: list[Platform] = [
     Platform.ALARM_CONTROL_PANEL,
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.CALENDAR,
     Platform.CLIMATE,
     Platform.COVER,
