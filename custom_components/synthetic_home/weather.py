@@ -120,7 +120,7 @@ async def async_setup_entry(
     """Set up weather platform."""
     synthetic_home: ParsedHome = hass.data[DOMAIN][entry.entry_id]
 
-    registry = device_types.load_device_type_registry()
+    registry = await hass.async_add_executor_job(device_types.load_device_type_registry)
     weather_service: device_types.DeviceType = registry.device_types["weather-service"]
 
     async_add_devices(

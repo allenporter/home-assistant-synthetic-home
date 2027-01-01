@@ -59,7 +59,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     else:
         config_file = pathlib.Path(hass.config.path(filename))
     try:
-        synthetic_home = parse_home_config(config_file)
+        synthetic_home = await hass.async_add_executor_job(
+            parse_home_config, config_file
+        )
     except SyntheticHomeError as err:
         raise ConfigEntryError from err
 
