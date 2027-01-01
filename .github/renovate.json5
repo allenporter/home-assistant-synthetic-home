@@ -23,6 +23,12 @@
       matchManagers: ["pyenv"],
       enabled: false,
     },
+    {
+      description: "Keep camera test deps pinned to Home Assistant's camera/stream manifests",
+      matchManagers: ["pip_requirements"],
+      matchPackageNames: ["numpy", "PyTurboJPEG"],
+      enabled: false,
+    },
   ],
   pip_requirements: {
     fileMatch: ["^requirements_dev\\.txt$"],

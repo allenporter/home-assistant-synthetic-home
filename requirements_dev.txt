@@ -6,6 +6,9 @@ ty==1.5.0
 
 # Home Assistant testing dependencies
 pytest-homeassistant[bluetooth]==2026.12.4
+# Required to import homeassistant.components.camera (matches HA camera/stream manifests)
+numpy==2.3.2
+PyTurboJPEG==1.8.3
 syrupy>=4.6.1
 
 # Component dependencies
