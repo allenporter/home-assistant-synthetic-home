@@ -6,6 +6,7 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.components.climate import (
+    ATTR_HUMIDITY,
     ATTR_HVAC_MODE,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
@@ -17,7 +18,7 @@ from homeassistant.components.climate import (
 )
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
-from homeassistant.const import ATTR_TEMPERATURE
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 
 from .const import DOMAIN
 from .entity import SyntheticEntity
@@ -33,20 +34,33 @@ SUPPORTED_ATTRIBUTES = {
     "unit_of_measurement",
     "current_temperature",
     "target_temperature",
+    "target_temperature_high",
+    "target_temperature_low",
+    "current_humidity",
+    "target_humidity",
     "hvac_mode",
     "hvac_action",
+    "preset_mode",
+    "preset_modes",
+    "swing_mode",
+    "swing_modes",
+    "swing_horizontal_mode",
+    "swing_horizontal_modes",
 }
-DEFAULT_TEMPERATURE_UNIT = "\xb0F"
+DEFAULT_TEMPERATURE_UNIT = UnitOfTemperature.FAHRENHEIT
+ATTRIBUTE_MAP = {
+    "temperature": "current_temperature",
+    ATTR_TARGET_TEMP_HIGH: "target_temperature_high",
+    ATTR_TARGET_TEMP_LOW: "target_temperature_low",
+    ATTR_HUMIDITY: "target_humidity",
+}
 
 
 def map_attributes(entity: ParsedEntity) -> dict[str, Any]:
     """Convert attributes from home assistant exports to the class here."""
-    result = {}
-    for k, v in entity.attributes.items():
-        if k == "temperature":
-            k = "current_temperature"
-        result[k] = v
-    entity.attributes = result
+    entity.attributes = {
+        ATTRIBUTE_MAP.get(k, k): v for k, v in entity.attributes.items()
+    }
     return filter_attributes(entity, SUPPORTED_ATTRIBUTES)
 
 
@@ -74,7 +88,6 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
     _attr_should_poll = False
     _attr_fan_modes = FAN_MODES
     _attr_fan_mode = None
-    _attr_current_fan_mode = "off"
 
     def __init__(
         self,
@@ -87,23 +100,37 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
         unit_of_measurement: str | None = None,
         current_temperature: float | None = None,
         target_temperature: float | None = None,
+        target_temperature_high: float | None = None,
+        target_temperature_low: float | None = None,
+        current_humidity: float | None = None,
+        target_humidity: float | None = None,
         hvac_mode: HVACMode | None = None,
         hvac_action: HVACAction | None = None,
         preset_modes: list[str] | None = None,
         preset_mode: str | None = None,
+        swing_modes: list[str] | None = None,
+        swing_mode: str | None = None,
+        swing_horizontal_modes: list[str] | None = None,
+        swing_horizontal_mode: str | None = None,
     ) -> None:
         """Initialize the climate device."""
         super().__init__(entity)
         if supported_features is not None:
             self._attr_supported_features = ClimateEntityFeature(0) | supported_features
         self._attr_native_target_temperature = target_temperature
-        self._attr_native_target_temperature_high = None
-        self._attr_native_target_temperature_low = None
+        self._attr_native_target_temperature_high = target_temperature_high
+        self._attr_native_target_temperature_low = target_temperature_low
         self._attr_native_current_temperature = current_temperature
+        self._attr_current_humidity = current_humidity
+        self._attr_target_humidity = target_humidity
         self._attr_hvac_action = hvac_action
         self._attr_hvac_mode = state or hvac_mode
         self._attr_preset_mode = preset_mode
         self._attr_preset_modes = preset_modes
+        self._attr_swing_mode = swing_mode
+        self._attr_swing_modes = swing_modes
+        self._attr_swing_horizontal_mode = swing_horizontal_mode
+        self._attr_swing_horizontal_modes = swing_horizontal_modes
         if hvac_modes is not None:
             self._attr_hvac_modes = hvac_modes
         else:
@@ -130,7 +157,7 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set new fan mode."""
-        self._attr_current_fan_mode = fan_mode
+        self._attr_fan_mode = fan_mode
         self.async_write_ha_state()
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
@@ -139,6 +166,21 @@ class SyntheticHomeClimate(SyntheticEntity, ClimateEntity):
         self.async_write_ha_state()
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
-        """Update preset_mode on."""
-        self._attr_preset = preset_mode
+        """Set new preset mode."""
+        self._attr_preset_mode = preset_mode
+        self.async_write_ha_state()
+
+    async def async_set_humidity(self, humidity: int) -> None:
+        """Set new target humidity."""
+        self._attr_target_humidity = humidity
+        self.async_write_ha_state()
+
+    async def async_set_swing_mode(self, swing_mode: str) -> None:
+        """Set new swing mode."""
+        self._attr_swing_mode = swing_mode
+        self.async_write_ha_state()
+
+    async def async_set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
+        """Set new horizontal swing mode."""
+        self._attr_swing_horizontal_mode = swing_horizontal_mode
         self.async_write_ha_state()
