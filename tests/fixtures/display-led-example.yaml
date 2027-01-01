@@ -1,0 +1,34 @@
+---
+areas:
+  - name: Office
+    id: office
+devices:
+  - name: Display Led
+    id: display_led
+    area: office
+entities:
+  - name: Display Led Display
+    id: light.display_led_display
+    area: office
+    device: display_led
+    attributes:
+      supported_color_modes:
+        - brightness
+      color_mode: brightness
+      brightness: 100
+  - name: Display Led Mode
+    id: select.display_led_mode
+    area: office
+    device: display_led
+    state: static
+    attributes:
+      options:
+        - scroll
+        - static
+        - blink
+  - name: Display Led Display
+    id: text.display_led_display
+    area: office
+    device: display_led
+    attributes:
+      mode: text
