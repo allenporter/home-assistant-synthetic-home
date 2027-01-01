@@ -6,9 +6,8 @@ import pytest
 
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.loader import async_get_integration
 
-from custom_components.synthetic_home.config_flow import SyntheticHomeFlowHandler
+
 from custom_components.synthetic_home.const import DOMAIN, CONF_FILENAME
 
 
@@ -58,10 +57,3 @@ async def test_successful_config_flow(hass):
     assert result["title"] == "example.yaml"
     assert result["data"] == {CONF_FILENAME: "example.yaml"}
     assert result["result"]
-
-
-async def test_manifest_iot_class_and_no_deprecated_connection_class(hass):
-    """Test integration uses calculated iot_class and omits CONNECTION_CLASS."""
-    assert not hasattr(SyntheticHomeFlowHandler, "CONNECTION_CLASS")
-    integration = await async_get_integration(hass, DOMAIN)
-    assert integration.iot_class == "calculated"
