@@ -38,7 +38,7 @@ class SyntheticHomeFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             config_file = pathlib.Path(self.hass.config.path(user_input[CONF_FILENAME]))
             try:
-                read_config(config_file)
+                await self.hass.async_add_executor_job(read_config, config_file)
             except FileNotFoundError:
                 errors[CONF_FILENAME] = "does_not_exist"
             else:
