@@ -31,7 +31,7 @@ async def async_setup_entry(
     entry: SyntheticHomeConfigEntry,
     async_add_devices: AddEntitiesCallback,
 ) -> None:
-    """Set up alarm_control_pael platform."""
+    """Set up alarm_control_panel platform."""
     synthetic_home = entry.runtime_data
 
     async_add_devices(
