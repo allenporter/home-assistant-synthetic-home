@@ -1,6 +1,10 @@
 """Test Synthetic Home device_tracker."""
 
+import textwrap
+from typing import Any
+
 import pytest
+import yaml
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -10,23 +14,24 @@ from custom_components.synthetic_home import PLATFORMS
 
 from .conftest import FIXTURES
 
+WORK_GPS = {"latitude": 37.7749, "longitude": -122.4194}
 
-def _phone_yaml(extra: str) -> str:
+PHONE_YAML_TEMPLATE = """---
+devices:
+  - name: Phone
+    id: phone
+entities:
+  - name: Phone
+    id: device_tracker.phone
+    device: phone
+{extra}
+"""
+
+
+def _phone_yaml(**fields: Any) -> str:
     """Build a single device_tracker YAML config snippet."""
-    return (
-        "---\n"
-        "devices:\n"
-        "  - name: Phone\n"
-        "    id: phone\n"
-        "entities:\n"
-        "  - name: Phone\n"
-        "    id: device_tracker.phone\n"
-        "    device: phone\n"
-        f"{extra}"
-    )
-
-
-_GPS_WORK = "      latitude: 37.7749\n      longitude: -122.4194\n"
+    extra = textwrap.indent(yaml.safe_dump(fields), "    ")
+    return PHONE_YAML_TEMPLATE.format(extra=extra)
 
 
 @pytest.fixture(name="platforms")
@@ -41,16 +46,7 @@ async def setup_work_zone(hass: HomeAssistant) -> None:
     assert await async_setup_component(
         hass,
         "zone",
-        {
-            "zone": [
-                {
-                    "name": "Work",
-                    "latitude": 37.7749,
-                    "longitude": -122.4194,
-                    "radius": 100,
-                }
-            ]
-        },
+        {"zone": [{"name": "Work", **WORK_GPS, "radius": 100}]},
     )
 
 
@@ -77,85 +73,70 @@ async def test_device_tracker(
 @pytest.mark.parametrize(
     ("config_yaml", "expected_state", "expected_in_zones"),
     [
+        pytest.param(_phone_yaml(state="not_home"), "not_home", [], id="not_home"),
         pytest.param(
-            _phone_yaml("    state: not_home\n"), "not_home", [], id="not_home"
+            _phone_yaml(state="NOT_HOME"), "not_home", [], id="not_home_uppercase"
+        ),
+        pytest.param(_phone_yaml(state="Work"), "Work", ["zone.work"], id="zone_name"),
+        pytest.param(
+            _phone_yaml(state="zone.work"), "Work", ["zone.work"], id="zone_entity_id"
         ),
         pytest.param(
-            _phone_yaml("    state: NOT_HOME\n"),
-            "not_home",
-            [],
-            id="not_home_uppercase",
-        ),
-        pytest.param(
-            _phone_yaml("    state: Work\n"), "Work", ["zone.work"], id="zone_name"
-        ),
-        pytest.param(
-            _phone_yaml("    state: zone.work\n"),
-            "Work",
-            ["zone.work"],
-            id="zone_entity_id",
-        ),
-        pytest.param(
-            _phone_yaml('    state: "  zone.Work  "\n'),
+            _phone_yaml(state="  zone.Work  "),
             "Work",
             ["zone.work"],
             id="zone_entity_id_whitespace_case",
         ),
         pytest.param(
-            _phone_yaml("    attributes:\n      location_name: home\n"),
+            _phone_yaml(attributes={"location_name": "home"}),
             "home",
             ["zone.home"],
             id="location_name_home",
         ),
         pytest.param(
-            _phone_yaml(
-                "    state: not_home\n    attributes:\n      location_name: Work\n"
-            ),
+            _phone_yaml(state="not_home", attributes={"location_name": "Work"}),
             "Work",
             ["zone.work"],
             id="location_name_overrides_state",
         ),
         pytest.param(
             _phone_yaml(
-                "    state: home\n    attributes:\n      location_name: home\n"
-                "      in_zones:\n        - zone.work\n"
+                state="home",
+                attributes={"location_name": "home", "in_zones": ["zone.work"]},
             ),
             "Work",
             ["zone.work"],
             id="in_zones_overrides_state_and_location",
         ),
         pytest.param(
-            _phone_yaml("    state: home\n    attributes:\n      in_zones: []\n"),
+            _phone_yaml(state="home", attributes={"in_zones": []}),
             "not_home",
             [],
             id="empty_in_zones_overrides_state",
         ),
         pytest.param(
-            _phone_yaml("    state: unknown_zone\n"),
-            "not_home",
-            [],
-            id="unknown_zone",
+            _phone_yaml(state="unknown_zone"), "not_home", [], id="unknown_zone"
         ),
         pytest.param(
-            _phone_yaml(f'    state: "   "\n    attributes:\n{_GPS_WORK}'),
+            _phone_yaml(state="   ", attributes=WORK_GPS),
             "Work",
             ["zone.work"],
             id="blank_state_falls_back_to_gps",
         ),
         pytest.param(
-            _phone_yaml(f'    state: "zone."\n    attributes:\n{_GPS_WORK}'),
+            _phone_yaml(state="zone.", attributes=WORK_GPS),
             "Work",
             ["zone.work"],
             id="bare_zone_prefix_falls_back_to_gps",
         ),
         pytest.param(
-            _phone_yaml(f"    attributes:\n      location_name: 123\n{_GPS_WORK}"),
+            _phone_yaml(attributes={"location_name": 123, **WORK_GPS}),
             "Work",
             ["zone.work"],
             id="non_string_location_name_falls_back_to_gps",
         ),
         pytest.param(
-            _phone_yaml(f"    state: home\n    attributes:\n{_GPS_WORK}"),
+            _phone_yaml(state="home", attributes=WORK_GPS),
             "home",
             ["zone.home"],
             id="state_home_overrides_gps",
