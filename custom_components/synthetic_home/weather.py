@@ -16,7 +16,7 @@ from homeassistant.components.weather import (
     Forecast,
 )
 from homeassistant.util import dt as dt_util
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SyntheticHomeConfigEntry
 from .model import ParsedEntity, filter_attributes
@@ -116,7 +116,7 @@ def map_attributes(
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up weather platform."""
     synthetic_home = entry.runtime_data
@@ -124,7 +124,7 @@ async def async_setup_entry(
     registry = await hass.async_add_executor_job(device_types.load_device_type_registry)
     weather_service: device_types.DeviceType = registry.device_types["weather-service"]
 
-    async_add_devices(
+    async_add_entities(
         SyntheticHomeWeather(
             entity,
             **map_attributes(entity, weather_service.device_states_dict),

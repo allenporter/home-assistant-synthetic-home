@@ -8,7 +8,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     DOMAIN as BINARY_SENSOR_DOMAIN,
 )
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.core import HomeAssistant
 
 from . import SyntheticHomeConfigEntry
@@ -24,13 +24,13 @@ SUPPORTED_ATTRIBUTES = {"device_class"}
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up binary_sensor platform."""
 
     synthetic_home = entry.runtime_data
 
-    async_add_devices(
+    async_add_entities(
         SyntheticHomeBinarySensor(
             entity,
             state=entity.state,

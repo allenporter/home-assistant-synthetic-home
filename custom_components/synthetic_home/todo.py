@@ -14,7 +14,7 @@ from homeassistant.components.todo import (
     DOMAIN as TODO_DOMAIN,
 )
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -33,12 +33,12 @@ SUPPORTED_ATTRIBUTES = set(
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up todo platform."""
     synthetic_home = entry.runtime_data
 
-    async_add_devices(
+    async_add_entities(
         SyntheticTodoEntity(entity, **filter_attributes(entity, SUPPORTED_ATTRIBUTES))
         for entity in synthetic_home.entities
         if entity.platform == TODO_DOMAIN

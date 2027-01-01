@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
     DOMAIN as SENSOR_DOMAIN,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
 from . import SyntheticHomeConfigEntry
@@ -47,12 +47,12 @@ def map_attributes(entity: ParsedEntity) -> dict[str, Any]:
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up sensor platform."""
 
     synthetic_home = entry.runtime_data
-    async_add_devices(
+    async_add_entities(
         SyntheticHomeSensor(entity, state=entity.state, **map_attributes(entity))
         for entity in synthetic_home.entities
         if entity.platform == SENSOR_DOMAIN

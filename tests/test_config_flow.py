@@ -16,7 +16,7 @@ def bypass_setup_fixture():
     """Prevent setup."""
     with patch(
         "custom_components.synthetic_home.async_setup_entry",
-        return_value=True,
+        return_value=None,
     ):
         yield
 

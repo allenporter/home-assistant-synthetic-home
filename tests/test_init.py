@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import (
     area_registry as ar,
     floor_registry as fr,
@@ -162,10 +163,26 @@ async def test_unload_entry_without_setup_data(
     config_entry.add_to_hass(hass)
     with patch(
         "custom_components.synthetic_home.async_setup_entry",
-        return_value=True,
+        return_value=None,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
         await hass.async_block_till_done()
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_unload_entry_fails_when_platform_unload_fails(
+    hass: HomeAssistant,
+    setup_integration: None,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Test async_unload_entry raises ConfigEntryError when platform unload fails."""
+    with (
+        patch(
+            "homeassistant.config_entries.ConfigEntries.async_unload_platforms",
+            return_value=False,
+        ),
+        pytest.raises(ConfigEntryError),
+    ):
+        await synthetic_home.async_unload_entry(hass, config_entry)

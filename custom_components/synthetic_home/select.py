@@ -5,7 +5,7 @@ from homeassistant.components.select import (
     SelectEntity,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -20,12 +20,12 @@ SUPPORTED_ATTRIBUTES = {
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up select platform."""
     synthetic_home = entry.runtime_data
 
-    async_add_devices(
+    async_add_entities(
         SyntheticHomeSelect(
             entity,
             state=entity.state,
