@@ -47,6 +47,7 @@ PLATFORMS: list[Platform] = [
     Platform.SWITCH,
     Platform.TEXT,
     Platform.TODO,
+    Platform.UPDATE,
     Platform.VACUUM,
     Platform.VALVE,
     Platform.WEATHER,
