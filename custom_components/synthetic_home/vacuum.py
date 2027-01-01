@@ -5,6 +5,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.components.vacuum import (
+    Segment,
     StateVacuumEntity,
     VacuumEntityFeature,
     VacuumActivity,
@@ -17,15 +18,12 @@ from .const import DOMAIN
 from .entity import SyntheticEntity
 from .model import ParsedEntity, filter_attributes
 
-SUPPORTED_ATTRIBUTES = set(
-    {
-        "supported_features",
-        "fan_speed",
-        "fan_speed_list",
-        "battery_icon",
-        "battery_level",
-    }
-)
+SUPPORTED_ATTRIBUTES = {
+    "supported_features",
+    "fan_speed",
+    "fan_speed_list",
+    "segments",
+}
 
 
 async def async_setup_entry(
@@ -56,8 +54,7 @@ class SyntheticVacuum(SyntheticEntity, StateVacuumEntity):
         supported_features: VacuumEntityFeature | None = None,
         fan_speed: str | None = None,
         fan_speed_list: list[str] | None = None,
-        battery_icon: str | None = None,
-        battery_level: int | None = None,
+        segments: list[dict[str, Any]] | None = None,
     ) -> None:
         """Initialize the SyntheticVacuum."""
         super().__init__(entity)
@@ -69,10 +66,7 @@ class SyntheticVacuum(SyntheticEntity, StateVacuumEntity):
             self._attr_fan_speed = fan_speed
         if fan_speed_list is not None:
             self._attr_fan_speed_list = fan_speed_list
-        if battery_icon is not None:
-            self._attr_battery_icon = battery_icon
-        if battery_level is not None:
-            self._attr_battery_level = battery_level
+        self._segments = [Segment(**segment) for segment in segments or []]
 
     async def async_stop(self, **kwargs: Any) -> None:
         """Stop the vacuum cleaner.
@@ -92,6 +86,15 @@ class SyntheticVacuum(SyntheticEntity, StateVacuumEntity):
 
     async def async_clean_spot(self, **kwargs: Any) -> None:
         """Perform a spot clean-up."""
+        self._attr_activity = VacuumActivity.CLEANING
+        self.async_write_ha_state()
+
+    async def async_get_segments(self) -> list[Segment]:
+        """Return the cleanable segments configured for this vacuum."""
+        return list(self._segments)
+
+    async def async_clean_segments(self, segment_ids: list[str], **kwargs: Any) -> None:
+        """Clean the specified segments."""
         self._attr_activity = VacuumActivity.CLEANING
         self.async_write_ha_state()
 
