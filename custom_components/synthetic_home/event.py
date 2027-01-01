@@ -8,7 +8,7 @@ from homeassistant.components.event import (
     EventEntity,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
@@ -20,12 +20,12 @@ SUPPORTED_ATTRIBUTES = {"device_class", "event_types", "event_type"}
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up event platform."""
     synthetic_home = entry.runtime_data
 
-    async_add_devices(
+    async_add_entities(
         SyntheticHomeEventEntity(
             entity, **filter_attributes(entity, SUPPORTED_ATTRIBUTES)
         )

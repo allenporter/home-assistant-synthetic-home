@@ -5,7 +5,7 @@ import datetime as dt
 from homeassistant.components.time import DOMAIN as TIME_DOMAIN, TimeEntity
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from synthetic_home.common import StateValue
 
 from . import SyntheticHomeConfigEntry
@@ -28,12 +28,12 @@ def _parse_time(name: str, value: StateValue) -> dt.time:
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up time platform."""
     synthetic_home = entry.runtime_data
 
-    async_add_devices(
+    async_add_entities(
         SyntheticHomeTime(
             entity,
             state=entity.state,

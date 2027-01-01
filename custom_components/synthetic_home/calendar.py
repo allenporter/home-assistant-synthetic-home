@@ -13,7 +13,7 @@ from homeassistant.components.calendar import (
     DOMAIN as CALENDAR_DOMAIN,
 )
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import SyntheticHomeConfigEntry
@@ -33,12 +33,12 @@ SUPPORTED_ATTRIBUTES = set(
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SyntheticHomeConfigEntry,
-    async_add_devices: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up calendar platform."""
     synthetic_home = entry.runtime_data
 
-    async_add_devices(
+    async_add_entities(
         SyntheticCalendarEntity(
             entity, **filter_attributes(entity, SUPPORTED_ATTRIBUTES)
         )

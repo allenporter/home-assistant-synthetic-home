@@ -68,7 +68,7 @@ PLATFORMS: list[Platform] = [
 # https://developers.home-assistant.io/docs/config_entries_index/#setting-up-an-entry
 async def async_setup_entry(
     hass: HomeAssistant, entry: SyntheticHomeConfigEntry
-) -> bool:
+) -> None:
     """Set up this integration using UI."""
     filename = entry.data[CONF_FILENAME]
     if filename.startswith("/"):
@@ -122,14 +122,12 @@ async def async_setup_entry(
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
-    return True
-
 
 async def async_unload_entry(
     hass: HomeAssistant, entry: SyntheticHomeConfigEntry
-) -> bool:
+) -> None:
     """Handle removal of an entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
 
 
 async def async_reload_entry(
