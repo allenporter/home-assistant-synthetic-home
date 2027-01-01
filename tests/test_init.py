@@ -1,6 +1,7 @@
 """Test Synthetic Home initialization."""
 
 import pathlib
+from unittest.mock import patch
 
 import pytest
 
@@ -16,6 +17,8 @@ from pytest_homeassistant.common import MockConfigEntry
 
 import custom_components.synthetic_home as synthetic_home
 from custom_components.synthetic_home import PLATFORMS
+from custom_components.synthetic_home.const import DOMAIN
+from custom_components.synthetic_home.model import ParsedHome
 
 INVENTORY = """
 ---
@@ -148,6 +151,35 @@ async def test_setup_forwards_alarm_and_notify_platforms(
     notify_state = hass.states.get("notify.phone")
     assert notify_state is not None
     assert notify_state.state == "unknown"
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize(("config_yaml"), [INVENTORY], ids=["yaml"])
+async def test_runtime_data(
+    hass: HomeAssistant,
+    setup_integration: None,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Test that parsed home data is stored on entry.runtime_data, not hass.data."""
+    assert isinstance(config_entry.runtime_data, ParsedHome)
+    assert set(config_entry.runtime_data.floors) == {"Ground", "Upstairs"}
+    assert DOMAIN not in hass.data
+
+
+async def test_unload_entry_without_setup_data(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Test unloading succeeds when async_setup_entry was mocked and set no data."""
+    config_entry.add_to_hass(hass)
+    with patch(
+        "custom_components.synthetic_home.async_setup_entry",
+        return_value=True,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()

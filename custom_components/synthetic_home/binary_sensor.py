@@ -3,7 +3,6 @@
 import logging
 
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorDeviceClass,
@@ -12,7 +11,7 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
+from . import SyntheticHomeConfigEntry
 from .model import ParsedEntity, filter_attributes
 from .entity import SyntheticEntity
 
@@ -23,11 +22,13 @@ SUPPORTED_ATTRIBUTES = {"device_class"}
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_devices: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: SyntheticHomeConfigEntry,
+    async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up binary_sensor platform."""
 
-    synthetic_home = hass.data[DOMAIN][entry.entry_id]
+    synthetic_home = entry.runtime_data
 
     async_add_devices(
         SyntheticHomeBinarySensor(

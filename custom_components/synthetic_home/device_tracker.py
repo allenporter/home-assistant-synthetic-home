@@ -2,7 +2,6 @@
 
 import logging
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.components import zone
 from homeassistant.components.device_tracker import (
@@ -15,7 +14,7 @@ from homeassistant.util import slugify
 
 from synthetic_home.common import StateValue
 
-from .const import DOMAIN
+from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
 from .model import ParsedEntity, filter_attributes
 
@@ -33,10 +32,12 @@ SUPPORTED_ATTRIBUTES = set(
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_devices: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: SyntheticHomeConfigEntry,
+    async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up device_tracker platform."""
-    synthetic_home = hass.data[DOMAIN][entry.entry_id]
+    synthetic_home = entry.runtime_data
 
     async_add_devices(
         SyntheticHomeTrackerEntity(

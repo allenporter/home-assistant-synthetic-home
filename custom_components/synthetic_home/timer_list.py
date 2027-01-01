@@ -11,15 +11,14 @@ from homeassistant.components.timer_list import (
     TimerStatus,
 )
 from homeassistant.components.timer_list.in_memory import MAX_ARCHIVED_TIMERS
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util, ulid as ulid_util
 
-from .const import DOMAIN
+from . import SyntheticHomeConfigEntry
 from .entity import SyntheticEntity
-from .model import ParsedEntity, ParsedHome, filter_attributes
+from .model import ParsedEntity, filter_attributes
 
 SUPPORTED_ATTRIBUTES = {
     "supported_features",
@@ -28,10 +27,12 @@ SUPPORTED_ATTRIBUTES = {
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_devices: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: SyntheticHomeConfigEntry,
+    async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up timer_list platform."""
-    synthetic_home: ParsedHome = hass.data[DOMAIN][entry.entry_id]
+    synthetic_home = entry.runtime_data
 
     async_add_devices(
         SyntheticHomeTimerList(

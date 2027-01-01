@@ -8,7 +8,6 @@ from typing import Any
 from synthetic_home import device_types
 
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.components.weather import (
     WeatherEntity,
@@ -19,8 +18,8 @@ from homeassistant.components.weather import (
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .model import ParsedHome, ParsedEntity, filter_attributes
+from . import SyntheticHomeConfigEntry
+from .model import ParsedEntity, filter_attributes
 from .entity import SyntheticEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -115,10 +114,12 @@ def map_attributes(
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_devices: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: SyntheticHomeConfigEntry,
+    async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up weather platform."""
-    synthetic_home: ParsedHome = hass.data[DOMAIN][entry.entry_id]
+    synthetic_home = entry.runtime_data
 
     registry = await hass.async_add_executor_job(device_types.load_device_type_registry)
     weather_service: device_types.DeviceType = registry.device_types["weather-service"]
